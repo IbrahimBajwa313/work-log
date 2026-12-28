@@ -60,7 +60,8 @@ async function idbSet<T>(store: StoreName, key: string, value: T): Promise<void>
   const db = await openDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(store, "readwrite");
-    tx.objectStore(store).put({ key, value });
+    // syncQueue is keyed by `id`, every other store by `key`.
+    tx.objectStore(store).put({ id: key, key, value });
     tx.oncomplete = () => {
       db.close();
       resolve();

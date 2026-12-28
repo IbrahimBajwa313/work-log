@@ -20,7 +20,7 @@ export default function OfflinePage() {
         </p>
         <Link
           href="/"
-          className="mt-6 inline-flex min-h-[2.75rem] items-center justify-center rounded-xl bg-[var(--accent-cyan)] px-6 py-3 text-sm font-bold text-[#070d0d]"
+          className="mt-6 inline-flex min-h-[2.75rem] items-center justify-center rounded-xl bg-[var(--accent-cyan)] px-6 py-3 text-sm font-bold text-black"
         >
           Open app
         </Link>

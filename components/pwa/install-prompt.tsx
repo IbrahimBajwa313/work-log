@@ -53,12 +53,12 @@ export function InstallPrompt() {
 
   return (
     <div className="fixed bottom-20 left-4 right-4 z-50 sm:bottom-6 sm:left-auto sm:right-6 sm:max-w-sm safe-bottom">
-      <div className="glass-card rounded-2xl p-4 shadow-2xl">
+      <div className="rounded-2xl border border-white/20 bg-neutral-900 p-4 shadow-2xl">
         <div className="flex items-start gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/pwa/icon-192.png" alt="" className="h-12 w-12 rounded-xl" />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-white">Install Work Logging</p>
+            <p className="text-sm font-bold text-white">Install Azkar</p>
             <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
               Add to your home screen for quick access and offline use on mobile.
             </p>
@@ -66,7 +66,7 @@ export function InstallPrompt() {
               <button
                 type="button"
                 onClick={() => void install()}
-                className="inline-flex min-h-[2.25rem] items-center gap-1.5 rounded-lg bg-[var(--accent-cyan)] px-3 py-2 text-xs font-bold text-[#070d0d]"
+                className="inline-flex min-h-[2.25rem] items-center gap-1.5 rounded-lg bg-[var(--accent-cyan)] px-3 py-2 text-xs font-bold text-black"
               >
                 <Download className="h-3.5 w-3.5" />
                 Install

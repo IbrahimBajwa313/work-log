@@ -33,11 +33,11 @@ export type YearlyContributionData = {
 };
 
 const LEVEL_COLORS: Record<ContributionLevel, string> = {
-  0: "rgba(255,255,255,0.06)",
-  1: "rgba(0,255,204,0.22)",
-  2: "rgba(0,255,204,0.42)",
-  3: "rgba(0,255,204,0.62)",
-  4: "rgba(0,255,204,0.92)",
+  0: "rgb(var(--fg)/0.06)",
+  1: "rgb(var(--fg)/0.22)",
+  2: "rgb(var(--fg)/0.42)",
+  3: "rgb(var(--fg)/0.62)",
+  4: "rgb(var(--fg)/0.92)",
 };
 
 export function contributionLevelFromSeconds(totalSeconds: number): ContributionLevel {

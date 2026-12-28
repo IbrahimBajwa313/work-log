@@ -27,7 +27,7 @@ function getClientIp(request: NextRequest) {
 }
 
 function authErrorRedirect(request: NextRequest, code: string): NextResponse {
-  const url = new URL("/", request.url);
+  const url = new URL("/work-log", request.url);
   url.searchParams.set("auth_error", code);
   const res = NextResponse.redirect(url);
   res.cookies.set(GOOGLE_OAUTH_STATE_COOKIE, "", {
@@ -113,7 +113,7 @@ export async function GET(request: NextRequest) {
       email: user.email,
     });
 
-    const url = new URL("/", request.url);
+    const url = new URL("/work-log", request.url);
     url.searchParams.set("oauth", "success");
     if (user.isNewUser || storedState.intent === "signup") {
       url.searchParams.set("new", "1");

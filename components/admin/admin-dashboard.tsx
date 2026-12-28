@@ -165,7 +165,7 @@ export function AdminDashboard({ authorizedInit }: AdminDashboardProps) {
         <button
           type="button"
           onClick={() => void load()}
-          className="bg-[var(--accent-cyan)] text-[#070d0d] font-bold px-4 py-2 rounded-md"
+          className="bg-[var(--accent-cyan)] text-black font-bold px-4 py-2 rounded-md"
         >
           Retry
         </button>
@@ -211,13 +211,13 @@ export function AdminDashboard({ authorizedInit }: AdminDashboardProps) {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stats.dailyActivity}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                <XAxis dataKey="label" tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                <YAxis tick={{ fill: "#94a3b8", fontSize: 11 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--fg)/0.08)" />
+                <XAxis dataKey="label" tick={{ fill: "rgb(var(--n-400))", fontSize: 11 }} />
+                <YAxis tick={{ fill: "rgb(var(--n-400))", fontSize: 11 }} />
                 <Tooltip
                   contentStyle={{
-                    background: "#0f172a",
-                    border: "1px solid rgba(255,255,255,0.1)",
+                    background: "rgb(var(--n-900))",
+                    border: "1px solid rgb(var(--fg)/0.1)",
                     borderRadius: 8,
                   }}
                 />
@@ -235,13 +235,13 @@ export function AdminDashboard({ authorizedInit }: AdminDashboardProps) {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={stats.dailyActivity}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                <XAxis dataKey="label" tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fill: "#94a3b8", fontSize: 11 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--fg)/0.08)" />
+                <XAxis dataKey="label" tick={{ fill: "rgb(var(--n-400))", fontSize: 11 }} />
+                <YAxis allowDecimals={false} tick={{ fill: "rgb(var(--n-400))", fontSize: 11 }} />
                 <Tooltip
                   contentStyle={{
-                    background: "#0f172a",
-                    border: "1px solid rgba(255,255,255,0.1)",
+                    background: "rgb(var(--n-900))",
+                    border: "1px solid rgb(var(--fg)/0.1)",
                     borderRadius: 8,
                   }}
                 />
@@ -249,9 +249,9 @@ export function AdminDashboard({ authorizedInit }: AdminDashboardProps) {
                   type="monotone"
                   dataKey="activeUsers"
                   name="Active users"
-                  stroke="#22d3ee"
+                  stroke="rgb(var(--n-400))"
                   strokeWidth={2}
-                  dot={{ fill: "#22d3ee", r: 3 }}
+                  dot={{ fill: "rgb(var(--n-400))", r: 3 }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -264,17 +264,17 @@ export function AdminDashboard({ authorizedInit }: AdminDashboardProps) {
         <div className="h-48 mt-4">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={stats.signupsByDay}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-              <XAxis dataKey="label" tick={{ fill: "#94a3b8", fontSize: 11 }} />
-              <YAxis allowDecimals={false} tick={{ fill: "#94a3b8", fontSize: 11 }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--fg)/0.08)" />
+              <XAxis dataKey="label" tick={{ fill: "rgb(var(--n-400))", fontSize: 11 }} />
+              <YAxis allowDecimals={false} tick={{ fill: "rgb(var(--n-400))", fontSize: 11 }} />
               <Tooltip
                 contentStyle={{
-                  background: "#0f172a",
-                  border: "1px solid rgba(255,255,255,0.1)",
+                  background: "rgb(var(--n-900))",
+                  border: "1px solid rgb(var(--fg)/0.1)",
                   borderRadius: 8,
                 }}
               />
-              <Bar dataKey="count" name="Signups" fill="#34d399" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="count" name="Signups" fill="rgb(var(--n-400))" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -294,7 +294,7 @@ export function AdminDashboard({ authorizedInit }: AdminDashboardProps) {
                 onClick={() => setStatusFilter(filter)}
                 className={`px-3 py-1 rounded-md text-xs font-semibold capitalize ${
                   statusFilter === filter
-                    ? "bg-[var(--accent-cyan)] text-[#070d0d]"
+                    ? "bg-[var(--accent-cyan)] text-black"
                     : "bg-white/5 text-[var(--text-secondary)] hover:text-white"
                 }`}
               >

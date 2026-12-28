@@ -28,17 +28,17 @@ fs.writeFileSync(path.join(outDir, "apple-touch-icon.png"), appleBuf);
 const iconRevision = crypto.createHash("md5").update(iconBuf).digest("hex").slice(0, 12);
 
 const manifest = {
-  name: "Work Logging",
-  short_name: "Work Log",
+  name: "Azkar",
+  short_name: "Azkar",
   description:
-    "Track working hours, daily tasks, Deen and fitness goals, and morning & evening Azkar.",
+    "Morning and evening azkar from the Sunnah, with reminders after Fajr and after Asr.",
   start_url: "/",
   scope: "/",
   display: "standalone",
   orientation: "portrait-primary",
   background_color: "#000000",
-  theme_color: "#00ffcc",
-  categories: ["productivity", "lifestyle"],
+  theme_color: "#000000",
+  categories: ["lifestyle", "books"],
   icons: [
     {
       src: "/pwa/icon-192.png",
@@ -61,9 +61,9 @@ const manifest = {
   ],
   shortcuts: [
     {
-      name: "Today's log",
-      short_name: "Today",
-      url: "/",
+      name: "Work log",
+      short_name: "Work log",
+      url: "/work-log",
       icons: [{ src: "/pwa/icon-192.png", sizes: "192x192", type: "image/png" }],
     },
     {

@@ -31,7 +31,7 @@ export function SiteFooter() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.png"
-              alt="Work Logging by TechCognify"
+              alt="Azkar by TechCognify"
               className="h-11 w-auto"
             />
             <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -113,6 +113,30 @@ export function SiteFooter() {
                 </a>
               </li>
             </ul>
+          </div>
+        </div>
+
+        {/* Mission */}
+        <div className="mt-10 grid gap-8 border-t border-[var(--card-border)] pt-8 sm:grid-cols-2 sm:gap-10">
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-wide text-white">
+              A project of khair
+            </h3>
+            <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+              This is one of the projects of khair by TechCognify. We don&apos;t
+              only make software and provide services, we also try to provide
+              better solutions, fi sabilillah.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-wide text-white">
+              Where our earnings go
+            </h3>
+            <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+              TechCognify earns by building software and providing services. One
+              third of its earnings goes to orphans in Gaza, for their education
+              and stipends.
+            </p>
           </div>
         </div>
 

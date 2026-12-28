@@ -66,7 +66,7 @@ function SplashContent({ message }: { message: string }) {
         </div>
 
         <p className="text-gradient-cyan text-lg font-bold tracking-tight sm:text-xl">
-          Work Logging
+          Azkar
         </p>
 
         <div className="mt-4 flex items-center gap-1.5" aria-hidden>
@@ -85,7 +85,7 @@ function SplashContent({ message }: { message: string }) {
   );
 }
 
-export function AppSplash({ message = "Loading your workspace…" }: AppSplashProps) {
+export function AppSplash({ message = "Loading…" }: AppSplashProps) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {

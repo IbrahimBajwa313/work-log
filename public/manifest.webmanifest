@@ -1,16 +1,16 @@
 {
-  "name": "Work Logging",
-  "short_name": "Work Log",
-  "description": "Track working hours, daily tasks, Deen and fitness goals, and morning & evening Azkar.",
+  "name": "Azkar",
+  "short_name": "Azkar",
+  "description": "Morning and evening azkar from the Sunnah, with reminders after Fajr and after Asr.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#000000",
-  "theme_color": "#00ffcc",
+  "theme_color": "#000000",
   "categories": [
-    "productivity",
-    "lifestyle"
+    "lifestyle",
+    "books"
   ],
   "icons": [
     {
@@ -34,9 +34,9 @@
   ],
   "shortcuts": [
     {
-      "name": "Today's log",
-      "short_name": "Today",
-      "url": "/",
+      "name": "Work log",
+      "short_name": "Work log",
+      "url": "/work-log",
       "icons": [
         {
           "src": "/pwa/icon-192.png",

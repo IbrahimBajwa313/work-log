@@ -52,15 +52,15 @@ export function TaskAddedToast({
               <button
                 type="button"
                 onClick={onClose}
-                className="absolute right-4 top-4 rounded p-1 text-[#666666] transition-colors hover:bg-black/5 hover:text-[#191919]"
+                className="absolute right-4 top-4 rounded p-1 text-neutral-500 transition-colors hover:bg-black/5 hover:text-black"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
               </button>
-              <div className="mx-auto mb-5 flex h-[72px] w-[72px] items-center justify-center rounded-full border-[3px] border-[#057642] bg-white">
-                <Check className="h-9 w-9 text-[#191919]" strokeWidth={2.5} />
+              <div className="mx-auto mb-5 flex h-[72px] w-[72px] items-center justify-center rounded-full border-[3px] border-neutral-500 bg-white">
+                <Check className="h-9 w-9 text-black" strokeWidth={2.5} />
               </div>
-              <p className="text-[17px] font-normal leading-snug text-[rgba(0,0,0,0.75)]">{message}</p>
+              <p className="text-[17px] font-normal leading-snug text-black/75">{message}</p>
             </div>
           </motion.div>
         </>

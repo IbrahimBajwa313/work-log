@@ -10,6 +10,9 @@ try {
   // prebuild may not have run yet in dev
 }
 
+// Precached pages reference hashed chunks, so they must refresh on every build.
+const pageRevision = String(Date.now());
+
 const withPWA = require("@ducanh2912/next-pwa").default({
   dest: "public",
   disable: process.env.NODE_ENV === "development",
@@ -22,9 +25,10 @@ const withPWA = require("@ducanh2912/next-pwa").default({
   },
   workboxOptions: {
     additionalManifestEntries: [
-      { url: "/morning-azkar", revision: "1" },
-      { url: "/evening-azkar", revision: "1" },
-      { url: "/monthly-targets", revision: "1" },
+      { url: "/morning-azkar", revision: pageRevision },
+      { url: "/evening-azkar", revision: pageRevision },
+      { url: "/monthly-targets", revision: pageRevision },
+      { url: "/work-log", revision: pageRevision },
       { url: "/manifest.webmanifest", revision: pwaIconRevision },
       { url: "/pwa/icon-192.png", revision: pwaIconRevision },
       { url: "/pwa/icon-512.png", revision: pwaIconRevision },

@@ -154,12 +154,12 @@ export function SpotlightTour({
           className="absolute rounded-xl"
           style={{
             boxShadow:
-              "0 0 0 9999px rgba(2, 8, 8, 0.78), 0 0 0 2px var(--accent-cyan), 0 0 22px 4px rgba(0, 255, 204, 0.35)",
+              "0 0 0 9999px rgba(7, 7, 7, 0.78), 0 0 0 2px var(--accent-cyan), 0 0 22px 4px rgb(var(--fg)/0.35)",
             pointerEvents: "none",
           }}
         />
       ) : (
-        <div className="absolute inset-0 bg-[rgba(2,8,8,0.82)]" />
+        <div className="absolute inset-0 bg-[rgba(7,7,7,0.82)]" />
       )}
 
       {/* Tooltip / step card */}
@@ -180,7 +180,7 @@ export function SpotlightTour({
             style={{
               background: `linear-gradient(90deg, var(--accent-cyan) ${
                 ((index + 1) / steps.length) * 100
-              }%, rgba(255,255,255,0.08) ${((index + 1) / steps.length) * 100}%)`,
+              }%, rgb(var(--fg)/0.08) ${((index + 1) / steps.length) * 100}%)`,
             }}
           />
           <div className="p-5">
@@ -239,7 +239,7 @@ export function SpotlightTour({
                 <button
                   type="button"
                   onClick={next}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-cyan)] px-3.5 py-1.5 text-sm font-extrabold text-[#070d0d] transition-opacity hover:opacity-90"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-cyan)] px-3.5 py-1.5 text-sm font-extrabold text-black transition-opacity hover:opacity-90"
                 >
                   {isLast ? (
                     <>

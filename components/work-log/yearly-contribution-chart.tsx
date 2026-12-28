@@ -165,7 +165,7 @@ export function YearlyContributionChart({
           Year in review
         </h2>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Each square is one day — brighter squares mean more time logged.
+          Each square is one day — stronger squares mean more time logged.
         </p>
       </div>
 
@@ -248,7 +248,7 @@ export function YearlyContributionChart({
 
       {hover ? (
         <div
-          className="pointer-events-none fixed z-[100] -translate-x-1/2 -translate-y-full rounded-lg border border-[var(--card-border)] bg-[#0b1414] px-3 py-2 text-xs font-medium text-white shadow-xl"
+          className="pointer-events-none fixed z-[100] -translate-x-1/2 -translate-y-full rounded-lg border border-[var(--card-border)] bg-neutral-900 px-3 py-2 text-xs font-medium text-white shadow-xl"
           style={{ left: hover.x, top: hover.y - 8 }}
           role="tooltip"
         >

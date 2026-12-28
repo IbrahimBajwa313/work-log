@@ -31,7 +31,7 @@ export function WorkLogManageView() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (ready && !isAuthenticated) router.replace("/");
+    if (ready && !isAuthenticated) router.replace("/work-log");
   }, [ready, isAuthenticated, router]);
 
   useEffect(() => {
@@ -118,7 +118,7 @@ export function WorkLogManageView() {
           className="mb-6 pt-2 sm:mb-8 sm:pt-4"
         >
           <Link
-            href="/"
+            href="/work-log"
             className="mb-4 inline-flex items-center gap-2 rounded-xl border border-[var(--card-border)] bg-white/5 px-3 py-2 text-sm font-semibold text-[var(--text-secondary)] transition-colors hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" />

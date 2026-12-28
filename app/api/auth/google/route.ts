@@ -12,7 +12,7 @@ import {
 export const dynamic = "force-dynamic";
 
 function authErrorRedirect(request: NextRequest, code: string): NextResponse {
-  const url = new URL("/", request.url);
+  const url = new URL("/work-log", request.url);
   url.searchParams.set("auth_error", code);
   return NextResponse.redirect(url);
 }

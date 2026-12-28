@@ -1,9 +1,11 @@
-# Work Logging
+# Azkar
 
-Standalone daily productivity & time-tracking app.
+Morning and evening azkar with reminders after Fajr and after Asr. A work log lives at `/work-log`.
 
 ## Features
 
+- Morning and evening azkar with counters, readable without an account and offline
+- Push reminders 30 minutes after Fajr and after Asr begin, based on location
 - User accounts with signup/login (email/password or Google)
 - Work & Ilme Deen timers
 - Daily plans, tasks, priorities, and notes
@@ -34,13 +36,30 @@ Copy `.env.example` to `.env.local` and fill in your values.
 | `GOOGLE_CLIENT_ID` | No | Google OAuth client ID (enables Google sign-in) |
 | `GOOGLE_CLIENT_SECRET` | No | Google OAuth client secret |
 | `GOOGLE_OAUTH_REDIRECT_URI` | No | Override callback URL (default: `{origin}/api/auth/google/callback`) |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Reminders | Web push keys and contact (`mailto:` or `https:`) |
+| `CRON_SECRET` | Reminders | Secret the scheduler sends to `/api/reminders/send` |
 | `ADMIN_PASSWORD` | Prod | Admin login password |
 | `ADMIN_SESSION_SECRET` | Prod | JWT secret for admin sessions |
+
+## Azkar reminders setup
+
+1. Run `npx web-push generate-vapid-keys` and set the `VAPID_*` variables. Keep the keys: changing them ends every existing subscription.
+2. Set `CRON_SECRET` to a long random string.
+3. Have a scheduler (for example cron-job.org, or Vercel Cron on a paid plan) call this every 5 minutes:
+
+```
+GET https://your-domain.com/api/reminders/send
+Authorization: Bearer <CRON_SECRET>
+```
+
+Reminders need HTTPS and a production build; the service worker is off in `pnpm dev`. On iPhone, users must add the site to their Home Screen first.
 
 ## API routes
 
 | Route | Description |
 |-------|-------------|
+| `GET/POST/DELETE /api/reminders` | Push key, save or remove a reminder |
+| `GET /api/reminders/send` | Send due reminders (scheduler only) |
 | `POST /api/auth/signup` | Create account |
 | `POST /api/auth/login` | Sign in |
 | `GET /api/auth/google` | Start Google OAuth |

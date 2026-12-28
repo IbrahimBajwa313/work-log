@@ -33,7 +33,7 @@ export function GoogleSignInButton({ intent, disabled, onClick }: GoogleSignInBu
       type="button"
       disabled={disabled}
       onClick={() => onClick(intent)}
-      className="flex w-full items-center justify-center gap-3 rounded-xl border border-[var(--card-border)] bg-white py-3.5 px-4 text-base font-semibold text-[#1f1f1f] transition-all hover:bg-white/95 disabled:opacity-50"
+      className="flex w-full items-center justify-center gap-3 rounded-xl border border-[var(--card-border)] bg-[#ffffff] py-3.5 px-4 text-base font-semibold text-[#1f1f1f] transition-all hover:bg-[#f2f2f2] disabled:opacity-50"
     >
       <GoogleMark className="h-5 w-5 shrink-0" />
       Continue with Google

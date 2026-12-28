@@ -24,6 +24,8 @@ import { useWorkLogSessionGate } from "@/hooks/useWorkLogSessionGate";
 import { fetchAzkarState, patchAzkar } from "@/lib/offline/azkar-api";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { AppSplash } from "@/components/app-splash";
+import { SkyScene } from "@/components/azkar/sky-scene";
+import { indoPak } from "@/lib/fonts";
 
 type AzkarApiState = {
   items: AdhkarItem[];
@@ -188,11 +190,12 @@ function AzkarDesktopSidebar({
   fontSize: ReturnType<typeof useAzkarFontSize>;
 }) {
   return (
+    // SiteHeader height at sm+: 73px plus its .safe-top padding; keep in sync with site-header.tsx
     <aside
-      className="hidden sm:block shrink-0 sticky top-0 h-[100dvh] w-[11.5rem] md:w-52 lg:w-60 xl:w-64 py-6 pl-4 md:pl-6"
+      className="hidden sm:block shrink-0 sticky top-[calc(73px+max(0.75rem,env(safe-area-inset-top,0px)))] h-[calc(100dvh-73px-max(0.75rem,env(safe-area-inset-top,0px)))] w-[11.5rem] md:w-52 lg:w-60 xl:w-64 py-6 pl-4 md:pl-6"
       aria-label="Reading progress and settings"
     >
-      <div className="glass-card flex max-h-[calc(100dvh-3rem)] flex-col gap-4 overflow-y-auto rounded-2xl p-4 md:p-5">
+      <div className="glass-card flex max-h-full flex-col gap-4 overflow-y-auto rounded-2xl p-4 md:p-5">
         <div>
           <p className="mb-3 text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
             Progress
@@ -257,13 +260,17 @@ function AzkarDesktopSidebar({
   );
 }
 
-function AzkarMobileFontSizeBar({
+function AzkarMobileBottomBar({
+  progressPct,
+  config,
   arabicFontSizePx,
   canDecrease,
   canIncrease,
   onDecrease,
   onIncrease,
 }: {
+  progressPct: number;
+  config: (typeof AZKAR_PERIOD_CONFIG)[AzkarPeriod];
   arabicFontSizePx: number;
   canDecrease: boolean;
   canIncrease: boolean;
@@ -280,10 +287,13 @@ function AzkarMobileFontSizeBar({
 
   return createPortal(
     <div
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--card-border)] bg-[#070d0d]/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-8px_32px_rgba(0,0,0,0.45)] sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--card-border)] bg-neutral-950/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-8px_32px_rgba(0,0,0,0.45)] sm:hidden"
       role="toolbar"
       aria-label="Azkar text size"
     >
+      <div className="relative h-1.5 overflow-hidden bg-white/10" aria-hidden>
+        <AzkarProgressFill progressPct={progressPct} config={config} horizontal />
+      </div>
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
         <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
           <Type className="h-4 w-4 shrink-0" aria-hidden />
@@ -330,9 +340,7 @@ function AdhkarCard({
   const showTasbih = item.repeatCount > 1 || !done;
 
   const tasbihButtonClass =
-    config.period === "morning"
-      ? "flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-[var(--accent-cyan)] text-xl font-extrabold text-[#06120c] shadow-[0_0_20px_-4px_rgba(52,211,153,0.5)] transition-transform hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
-      : "flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-400 to-violet-400 text-xl font-extrabold text-white shadow-[0_0_20px_-4px_rgba(129,140,248,0.45)] transition-transform hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60";
+    "flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white text-xl font-extrabold text-black transition-transform hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60";
 
   const secondaryButtonClass = `rounded-lg border px-3 py-2 text-xs font-bold transition-all disabled:cursor-not-allowed disabled:opacity-60 ${config.accentBorder} ${config.accentText} bg-white/5 hover:bg-white/10`;
 
@@ -353,7 +361,7 @@ function AdhkarCard({
           ) : null}
         </div>
         <p
-          className="leading-loose text-right text-white whitespace-pre-line transition-[font-size] duration-200"
+          className={`${indoPak.className} leading-loose text-right text-white whitespace-pre-line transition-[font-size] duration-200`}
           style={{ fontSize: `${arabicFontSizePx}px` }}
           dir="rtl"
           lang="ar"
@@ -451,15 +459,20 @@ function AdhkarCard({
 function AzkarProgressFill({
   progressPct,
   config,
+  horizontal = false,
 }: {
   progressPct: number;
   config: (typeof AZKAR_PERIOD_CONFIG)[AzkarPeriod];
+  horizontal?: boolean;
 }) {
   const scale = Math.max(0, Math.min(1, progressPct / 100));
   return (
     <div
-      className={`absolute inset-0 bg-gradient-to-b ${config.progressFrom} ${config.progressTo} transition-transform duration-500 ease-out`}
-      style={{ transform: `scaleY(${scale})`, transformOrigin: "top" }}
+      className={`absolute inset-0 ${horizontal ? "bg-gradient-to-r" : "bg-gradient-to-b"} ${config.progressFrom} ${config.progressTo} transition-transform duration-500 ease-out`}
+      style={{
+        transform: horizontal ? `scaleX(${scale})` : `scaleY(${scale})`,
+        transformOrigin: horizontal ? "left" : "top",
+      }}
     />
   );
 }
@@ -472,6 +485,9 @@ export function AzkarReaderView({ period }: { period: AzkarPeriod }) {
   const online = useOnlineStatus();
 
   const dateKey = searchParams.get("date") || localDateKey();
+  // Only the work log links here with a date.
+  const fromWorkLog = searchParams.has("date");
+  const backLabel = fromWorkLog ? "Back to Work Log" : "Back to home";
   const personId = searchParams.get("personId") || "primary";
 
   const [state, setState] = useState<AzkarApiState | null>(() => buildInitialAzkarState(period));
@@ -523,7 +539,6 @@ export function AzkarReaderView({ period }: { period: AzkarPeriod }) {
 
   const load = useCallback(async () => {
     setError("");
-    setLoading(true);
     try {
       const result = await fetchAzkarState(dateKey, period, personId, user?.id);
       if (!result.ok || !result.state) {
@@ -598,10 +613,10 @@ export function AzkarReaderView({ period }: { period: AzkarPeriod }) {
 
   const totalSecondsSpent = baseSeconds + sessionSeconds;
 
-  const goBackToWork = useCallback(() => {
+  const goBack = useCallback(() => {
     flushPending(true);
-    router.push("/?tab=deen");
-  }, [flushPending, router]);
+    router.push(fromWorkLog ? "/work-log?tab=deen" : "/");
+  }, [flushPending, fromWorkLog, router]);
 
   const applyStateFromApi = useCallback((data: NonNullable<Awaited<ReturnType<typeof fetchAzkarState>>["state"]>) => {
     setState({
@@ -697,14 +712,6 @@ export function AzkarReaderView({ period }: { period: AzkarPeriod }) {
       className="min-h-[100dvh] text-white pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] sm:pb-16"
       style={{ background: "var(--bg-gradient)" }}
     >
-      {state ? (
-        <div className="pointer-events-none fixed left-0 top-0 z-10 h-screen w-2 sm:hidden" aria-hidden>
-          <div className="relative h-full overflow-hidden rounded-r-full bg-white/10">
-            <AzkarProgressFill progressPct={progressPct} config={config} />
-          </div>
-        </div>
-      ) : null}
-
       <div className="mx-auto flex max-w-7xl items-start">
         {state ? (
           <AzkarDesktopSidebar
@@ -719,11 +726,11 @@ export function AzkarReaderView({ period }: { period: AzkarPeriod }) {
         <div className="min-w-0 flex-1 px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
         <button
           type="button"
-          onClick={goBackToWork}
+          onClick={goBack}
           className="inline-flex items-center gap-1.5 text-sm text-[var(--text-secondary)] hover:text-white mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Work Log
+          {backLabel}
         </button>
 
         {!isAuthenticated && !online ? (
@@ -731,6 +738,8 @@ export function AzkarReaderView({ period }: { period: AzkarPeriod }) {
             Offline mode — progress is saved on this device. Sign in when online to sync with your account.
           </p>
         ) : null}
+
+        <SkyScene period={period} className="mb-5 h-40 rounded-2xl sm:h-52" />
 
         <header className="mb-6 lg:mb-8">
           <div className="flex items-center gap-2 mb-2">
@@ -773,7 +782,7 @@ export function AzkarReaderView({ period }: { period: AzkarPeriod }) {
             <button
               type="button"
               onClick={() => void load()}
-              className="bg-[var(--accent-cyan)] text-[#070d0d] font-bold px-4 py-2 rounded-md"
+              className="bg-[var(--accent-cyan)] text-black font-bold px-4 py-2 rounded-md"
             >
               Retry
             </button>
@@ -814,14 +823,10 @@ export function AzkarReaderView({ period }: { period: AzkarPeriod }) {
                 <div>
                   <button
                     type="button"
-                    onClick={goBackToWork}
-                    className={
-                      period === "morning"
-                        ? "inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-extrabold bg-gradient-to-r from-emerald-400 to-[var(--accent-cyan)] text-[#06120c] shadow-[0_0_18px_-4px_rgba(52,211,153,0.5)] hover:brightness-110 transition-all"
-                        : "inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-extrabold bg-gradient-to-r from-indigo-400 to-violet-400 text-white shadow-[0_0_18px_-4px_rgba(129,140,248,0.45)] hover:brightness-110 transition-all"
-                    }
+                    onClick={goBack}
+                    className="inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-sm font-extrabold text-black transition-colors hover:bg-neutral-200"
                   >
-                    Back to Work Log
+                    {backLabel}
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -833,7 +838,9 @@ export function AzkarReaderView({ period }: { period: AzkarPeriod }) {
       </div>
 
       {!loading && !error ? (
-        <AzkarMobileFontSizeBar
+        <AzkarMobileBottomBar
+          progressPct={progressPct}
+          config={config}
           arabicFontSizePx={fontSize.arabicFontSizePx}
           canDecrease={fontSize.canDecrease}
           canIncrease={fontSize.canIncrease}

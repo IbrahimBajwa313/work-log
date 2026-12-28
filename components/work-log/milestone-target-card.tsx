@@ -157,7 +157,7 @@ export function MilestoneTargetCard({
                     type="button"
                     onClick={() => setEditCategory(cat)}
                     className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
-                      active ? "text-[#070d0d]" : "text-[var(--text-secondary)] hover:text-white"
+                      active ? "text-black" : "text-[var(--text-secondary)] hover:text-white"
                     }`}
                     style={
                       active
@@ -206,7 +206,7 @@ export function MilestoneTargetCard({
               type="button"
               disabled={busy || !editTitle.trim()}
               onClick={saveEdit}
-              className="rounded-xl bg-gradient-to-r from-violet-500 to-[var(--accent-cyan)] px-5 py-2.5 text-sm font-bold text-[#070d0d] disabled:opacity-50"
+              className="rounded-xl bg-gradient-to-r from-violet-500 to-[var(--accent-cyan)] px-5 py-2.5 text-sm font-bold text-black disabled:opacity-50"
             >
               {busy ? "Saving…" : "Save changes"}
             </button>
@@ -245,9 +245,9 @@ export function MilestoneTargetCard({
             <span
               className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
               style={{
-                color: met ? "#34d399" : tint,
-                borderColor: `${met ? "#34d399" : tint}40`,
-                background: `${met ? "#34d399" : tint}14`,
+                color: met ? "rgb(var(--n-400))" : tint,
+                borderColor: `color-mix(in srgb, ${met ? "rgb(var(--n-400))" : tint} 25%, transparent)`,
+                background: `color-mix(in srgb, ${met ? "rgb(var(--n-400))" : tint} 8%, transparent)`,
               }}
             >
               {met ? <CheckCircle2 className="h-4 w-4" /> : <Flag className="h-4 w-4" />}
@@ -272,9 +272,9 @@ export function MilestoneTargetCard({
                   style={{
                     width: `${pct}%`,
                     background: met
-                      ? "linear-gradient(90deg, #34d399, #6ee7b7)"
-                      : `linear-gradient(90deg, ${tint}, ${tint}99)`,
-                    boxShadow: met ? "0 0 12px rgba(52,211,153,0.4)" : undefined,
+                      ? "linear-gradient(90deg, rgb(var(--n-400)), rgb(var(--n-300)))"
+                      : `linear-gradient(90deg, ${tint}, color-mix(in srgb, ${tint} 60%, transparent))`,
+                    boxShadow: met ? "0 0 12px rgb(var(--fg)/0.4)" : undefined,
                   }}
                 />
               </div>

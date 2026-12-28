@@ -367,9 +367,9 @@ function WorkLogDashboardHeader({
       <span
         className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold"
         style={{
-          borderColor: `${activePerson.color}55`,
-          color: activePerson.color,
-          background: `${activePerson.color}14`,
+          borderColor: `color-mix(in srgb, ${activePerson.color} 33%, transparent)`,
+          color: "var(--text-primary)",
+          background: `color-mix(in srgb, ${activePerson.color} 8%, transparent)`,
         }}
       >
         <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: activePerson.color }} />
@@ -1336,7 +1336,7 @@ export function WorkLogDashboard({
                   </p>
                   <ol className="mt-4 space-y-2.5 text-sm text-white/90">
                     <li className="flex items-start gap-2.5">
-                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent-cyan)] text-xs font-bold text-[#070d0d]">
+                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent-cyan)] text-xs font-bold text-black">
                         1
                       </span>
                       <span>
@@ -1345,7 +1345,7 @@ export function WorkLogDashboard({
                       </span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent-cyan)] text-xs font-bold text-[#070d0d]">
+                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent-cyan)] text-xs font-bold text-black">
                         2
                       </span>
                       <span>
@@ -1354,7 +1354,7 @@ export function WorkLogDashboard({
                       </span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent-cyan)] text-xs font-bold text-[#070d0d]">
+                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent-cyan)] text-xs font-bold text-black">
                         3
                       </span>
                       <span>
@@ -1547,15 +1547,15 @@ export function WorkLogDashboard({
                 ? `Looks high for today — check hours vs minutes in each area`
                 : `${formatDuration(stats.todayWorkSecs)} work · ${formatDuration(stats.todayDeenSecs)} deen · ${formatDuration(stats.todayFitnessSecs)} fitness`,
               Icon: Clock,
-              tint: stats.todayTimeSuspicious ? "#fbbf24" : "var(--accent-cyan)",
+              tint: stats.todayTimeSuspicious ? "rgb(var(--n-300))" : "var(--accent-cyan)",
             },
-            { label: "This week", value: formatDuration(stats.weekSecs), Icon: CalendarDays, tint: "#22d3ee" },
+            { label: "This week", value: formatDuration(stats.weekSecs), Icon: CalendarDays, tint: "rgb(var(--n-400))" },
             {
               label: "This month",
               value: formatDuration(stats.monthSecs),
               sub: "View monthly target →",
               Icon: ListChecks,
-              tint: "#a78bfa",
+              tint: "rgb(var(--n-400))",
               href: "/monthly-targets",
             },
             {
@@ -1563,14 +1563,14 @@ export function WorkLogDashboard({
               value: `${stats.streak} ${stats.streak === 1 ? "day" : "days"}`,
               sub: stats.streak > 0 ? "Keep it going! 🔥" : "Log time today to start",
               Icon: Flame,
-              tint: "#fb923c",
+              tint: "rgb(var(--n-400))",
             },
             {
               label: "Tasks completed",
               value: `${stats.taskCompletion}%`,
               sub: stats.avgDaily > 0 ? `~${stats.avgDaily}h on active days` : "Add tasks to track progress",
               Icon: TrendingUp,
-              tint: "#34d399",
+              tint: "rgb(var(--n-400))",
             },
           ].map((s, i) => {
             const card = (
@@ -1585,8 +1585,8 @@ export function WorkLogDashboard({
                     className="inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-transform group-hover:scale-110"
                     style={{
                       color: s.tint,
-                      borderColor: `${s.tint}40`,
-                      background: `${s.tint}1a`,
+                      borderColor: `color-mix(in srgb, ${s.tint} 25%, transparent)`,
+                      background: `color-mix(in srgb, ${s.tint} 10%, transparent)`,
                     }}
                   >
                     <s.Icon className="h-4 w-4" />
@@ -1602,7 +1602,7 @@ export function WorkLogDashboard({
 
             const className = `group glass-card relative overflow-hidden rounded-2xl p-4 sm:p-5 min-w-0 ${
               i === 4 ? "col-span-2 lg:col-span-1" : ""
-            }${"href" in s && s.href ? " cursor-pointer transition-shadow hover:shadow-[0_0_30px_-8px_rgba(167,139,250,0.35)]" : ""}`;
+            }${"href" in s && s.href ? " cursor-pointer transition-shadow hover:shadow-[0_0_30px_-8px_rgb(var(--fg)/0.35)]" : ""}`;
 
             return (
               <motion.div
@@ -1634,7 +1634,7 @@ export function WorkLogDashboard({
         >
           <Link
             href="/monthly-targets"
-            className="group flex items-center gap-4 rounded-2xl border border-violet-400/25 bg-gradient-to-r from-violet-500/10 via-[var(--accent-cyan)]/5 to-transparent p-4 transition-all hover:border-violet-400/45 hover:shadow-[0_0_40px_-12px_rgba(167,139,250,0.4)] sm:p-5"
+            className="group flex items-center gap-4 rounded-2xl border border-violet-400/25 bg-gradient-to-r from-violet-500/10 via-[var(--accent-cyan)]/5 to-transparent p-4 transition-all hover:border-violet-400/45 hover:shadow-[0_0_40px_-12px_rgb(var(--fg)/0.4)] sm:p-5"
           >
             <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-violet-400/35 bg-violet-400/10 text-violet-300 transition-transform group-hover:scale-105">
               <Target className="h-6 w-6" />
@@ -1651,7 +1651,7 @@ export function WorkLogDashboard({
           </Link>
           <Link
             href="/yearly-targets"
-            className="group flex items-center gap-4 rounded-2xl border border-violet-400/25 bg-gradient-to-r from-violet-500/10 via-[var(--accent-cyan)]/5 to-transparent p-4 transition-all hover:border-violet-400/45 hover:shadow-[0_0_40px_-12px_rgba(167,139,250,0.4)] sm:p-5"
+            className="group flex items-center gap-4 rounded-2xl border border-violet-400/25 bg-gradient-to-r from-violet-500/10 via-[var(--accent-cyan)]/5 to-transparent p-4 transition-all hover:border-violet-400/45 hover:shadow-[0_0_40px_-12px_rgb(var(--fg)/0.4)] sm:p-5"
           >
             <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-violet-400/35 bg-violet-400/10 text-violet-300 transition-transform group-hover:scale-105">
               <CalendarRange className="h-6 w-6" />
@@ -1692,27 +1692,27 @@ export function WorkLogDashboard({
           <div className="h-56 sm:h-64 -mx-1">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--fg)/0.08)" />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: "rgba(255,255,255,0.55)", fontSize: 10 }}
-                  axisLine={{ stroke: "rgba(255,255,255,0.15)" }}
+                  tick={{ fill: "rgb(var(--fg)/0.55)", fontSize: 10 }}
+                  axisLine={{ stroke: "rgb(var(--fg)/0.15)" }}
                   tickLine={false}
                   interval="preserveStartEnd"
                 />
                 <YAxis
-                  tick={{ fill: "rgba(255,255,255,0.55)", fontSize: 11 }}
+                  tick={{ fill: "rgb(var(--fg)/0.55)", fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                   allowDecimals
                 />
                 <Tooltip
-                  cursor={{ fill: "rgba(255,255,255,0.06)" }}
+                  cursor={{ fill: "rgb(var(--fg)/0.06)" }}
                   contentStyle={{
-                    background: "#0b1414",
-                    border: "1px solid rgba(255,255,255,0.15)",
+                    background: "rgb(var(--n-900))",
+                    border: "1px solid rgb(var(--fg)/0.15)",
                     borderRadius: 8,
-                    color: "#fff",
+                    color: "var(--text-primary)",
                   }}
                   formatter={(value: number | string, name: string) => {
                     const labels: Record<string, string> = {
@@ -1725,7 +1725,7 @@ export function WorkLogDashboard({
                   }}
                 />
                 <Legend
-                  wrapperStyle={{ fontSize: 11, color: "rgba(255,255,255,0.7)", paddingTop: 8 }}
+                  wrapperStyle={{ fontSize: 11, color: "rgb(var(--fg)/0.7)", paddingTop: 8 }}
                   iconSize={10}
                   formatter={(value) =>
                     value === "business"

@@ -141,8 +141,8 @@ function ProgressRing({
       <svg width={size} height={size} className="-rotate-90">
         <defs>
           <linearGradient id="monthlyRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={met ? "#34d399" : "var(--accent-cyan)"} />
-            <stop offset="100%" stopColor={met ? "#6ee7b7" : "var(--accent-cyan-2)"} />
+            <stop offset="0%" stopColor={met ? "rgb(var(--n-400))" : "var(--accent-cyan)"} />
+            <stop offset="100%" stopColor={met ? "rgb(var(--n-300))" : "var(--accent-cyan-2)"} />
           </linearGradient>
         </defs>
         <circle
@@ -150,7 +150,7 @@ function ProgressRing({
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="rgba(255,255,255,0.08)"
+          stroke="rgb(var(--fg)/0.08)"
           strokeWidth={stroke}
         />
         <motion.circle
@@ -167,7 +167,7 @@ function ProgressRing({
           transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
           style={{
             filter: met
-              ? "drop-shadow(0 0 12px rgba(52,211,153,0.5))"
+              ? "drop-shadow(0 0 12px rgb(var(--fg)/0.5))"
               : "drop-shadow(0 0 12px var(--accent-cyan-glow))",
           }}
         />
@@ -199,12 +199,12 @@ function HeatCell({
     goalDaySecs > 0 ? Math.min(1, totalSecs / goalDaySecs) : totalSecs > 0 ? 0.5 : 0;
   const hours = totalSecs / 3600;
 
-  let bg = "rgba(255,255,255,0.03)";
+  let bg = "rgb(var(--fg)/0.03)";
   if (!isFuture && totalSecs > 0) {
-    if (intensity >= 1) bg = "rgba(52,211,153,0.45)";
-    else if (intensity >= 0.6) bg = "rgba(0,255,204,0.35)";
-    else if (intensity >= 0.25) bg = "rgba(34,211,238,0.22)";
-    else bg = "rgba(167,139,250,0.18)";
+    if (intensity >= 1) bg = "rgb(var(--fg)/0.45)";
+    else if (intensity >= 0.6) bg = "rgb(var(--fg)/0.35)";
+    else if (intensity >= 0.25) bg = "rgb(var(--fg)/0.22)";
+    else bg = "rgb(var(--fg)/0.18)";
   }
 
   return (
@@ -274,7 +274,7 @@ export function MonthlyTargetsView() {
   }, []);
 
   useEffect(() => {
-    if (ready && !isAuthenticated) router.replace("/");
+    if (ready && !isAuthenticated) router.replace("/work-log");
   }, [ready, isAuthenticated, router]);
 
   const load = useCallback(async () => {
@@ -388,10 +388,10 @@ export function MonthlyTargetsView() {
             : "Pick up the pace";
     const paceTint =
       paceLabel === "Ahead of pace" || paceLabel === "Target reached"
-        ? "#34d399"
+        ? "rgb(var(--n-400))"
         : paceLabel === "On track"
           ? "var(--accent-cyan)"
-          : "#fb923c";
+          : "rgb(var(--n-400))";
 
     const dailyGoalSecs = goalSecs > 0 ? goalSecs / dim : 0;
 
@@ -673,16 +673,16 @@ export function MonthlyTargetsView() {
                   <div
                     className="flex items-center gap-3 rounded-2xl border p-4"
                     style={{
-                      borderColor: `${monthStats.paceTint}40`,
-                      background: `${monthStats.paceTint}0d`,
+                      borderColor: `color-mix(in srgb, ${monthStats.paceTint} 25%, transparent)`,
+                      background: `color-mix(in srgb, ${monthStats.paceTint} 5%, transparent)`,
                     }}
                   >
                     <span
                       className="inline-flex h-10 w-10 items-center justify-center rounded-xl border"
                       style={{
                         color: monthStats.paceTint,
-                        borderColor: `${monthStats.paceTint}40`,
-                        background: `${monthStats.paceTint}14`,
+                        borderColor: `color-mix(in srgb, ${monthStats.paceTint} 25%, transparent)`,
+                        background: `color-mix(in srgb, ${monthStats.paceTint} 8%, transparent)`,
                       }}
                     >
                       {monthStats.paceLabel === "Ahead of pace" ? (
@@ -787,7 +787,7 @@ export function MonthlyTargetsView() {
                               type="button"
                               onClick={() => setNewTargetCategory(cat)}
                               className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
-                                active ? "text-[#070d0d]" : "text-[var(--text-secondary)] hover:text-white"
+                                active ? "text-black" : "text-[var(--text-secondary)] hover:text-white"
                               }`}
                               style={
                                 active
@@ -845,7 +845,7 @@ export function MonthlyTargetsView() {
                         type="button"
                         disabled={busy || !newTargetTitle.trim()}
                         onClick={() => void addAchievementTarget()}
-                        className="rounded-xl bg-gradient-to-r from-violet-500 to-[var(--accent-cyan)] px-5 py-2.5 text-sm font-bold text-[#070d0d] disabled:opacity-50"
+                        className="rounded-xl bg-gradient-to-r from-violet-500 to-[var(--accent-cyan)] px-5 py-2.5 text-sm font-bold text-black disabled:opacity-50"
                       >
                         {busy ? "Adding…" : "Add milestone"}
                       </button>
@@ -915,8 +915,8 @@ export function MonthlyTargetsView() {
                         className="inline-flex h-9 w-9 items-center justify-center rounded-lg border"
                         style={{
                           color: tint,
-                          borderColor: `${tint}40`,
-                          background: `${tint}14`,
+                          borderColor: `color-mix(in srgb, ${tint} 25%, transparent)`,
+                          background: `color-mix(in srgb, ${tint} 8%, transparent)`,
                         }}
                       >
                         <Icon className="h-4 w-4" />
@@ -931,7 +931,7 @@ export function MonthlyTargetsView() {
                         className="h-full rounded-full transition-all duration-700"
                         style={{
                           width: `${share}%`,
-                          background: `linear-gradient(90deg, ${tint}, ${tint}aa)`,
+                          background: `linear-gradient(90deg, ${tint}, color-mix(in srgb, ${tint} 67%, transparent))`,
                         }}
                       />
                     </div>
@@ -959,7 +959,7 @@ export function MonthlyTargetsView() {
                 <div className="h-52 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={monthStats.dailyData} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--fg)/0.06)" vertical={false} />
                       <XAxis
                         dataKey="day"
                         tick={{ fill: "#888", fontSize: 10 }}
@@ -975,7 +975,7 @@ export function MonthlyTargetsView() {
                       />
                       <Tooltip
                         contentStyle={{
-                          background: "#0b1414",
+                          background: "rgb(var(--n-900))",
                           border: "1px solid var(--card-border)",
                           borderRadius: 12,
                           fontSize: 12,
@@ -1011,7 +1011,7 @@ export function MonthlyTargetsView() {
                   Activity heatmap
                 </h2>
                 <p className="mb-4 text-xs text-[var(--text-secondary)]">
-                  Brighter cells mean more time logged — today is highlighted
+                  Stronger cells mean more time logged — today is highlighted
                 </p>
                 <div className="mb-2 grid grid-cols-7 gap-1 text-center">
                   {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((wd) => (
@@ -1102,7 +1102,7 @@ export function MonthlyTargetsView() {
                     type="button"
                     disabled={busy}
                     onClick={() => void patchGoal()}
-                    className="rounded-xl bg-gradient-to-r from-[var(--accent-cyan)] to-[var(--accent-cyan-2)] px-5 py-2.5 text-sm font-bold text-[#070d0d] shadow-[0_0_20px_-4px_var(--accent-cyan-glow)] disabled:opacity-50"
+                    className="rounded-xl bg-gradient-to-r from-[var(--accent-cyan)] to-[var(--accent-cyan-2)] px-5 py-2.5 text-sm font-bold text-black shadow-[0_0_20px_-4px_var(--accent-cyan-glow)] disabled:opacity-50"
                   >
                     {busy ? "Saving…" : "Save target"}
                   </button>

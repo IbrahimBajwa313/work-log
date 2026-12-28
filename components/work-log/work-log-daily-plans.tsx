@@ -81,9 +81,9 @@ function sortByPriority<T extends { priority: WorkLogPriority }>(items: T[]): T[
 }
 
 const PRIORITY_ACCENT: Record<WorkLogPriority, string> = {
-  high: "#f87171",
-  medium: "#fbbf24",
-  low: "#38bdf8",
+  high: "rgb(var(--fg))",
+  medium: "rgb(var(--n-400))",
+  low: "rgb(var(--n-500))",
 };
 
 function PriorityBadge({
@@ -488,7 +488,7 @@ export function DailyPlansSection({
             data-tour={`plan-tab-${plan.kind === "custom" ? plan.id : plan.kind}`}
             onClick={() => setActiveTabId(plan.id)}
             className={`flex min-h-[3.25rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg py-2 px-1 text-center transition-all sm:min-w-[6rem] sm:px-2 sm:py-2.5 ${
-              active ? "shadow-[0_8px_24px_-12px_rgba(0,0,0,0.65)]" : "text-[var(--text-secondary)] hover:bg-white/5 hover:text-white"
+              active ? "shadow-[0_8px_24px_-12px_var(--card-shadow)]" : "text-[var(--text-secondary)] hover:bg-white/5 hover:text-white"
             }`}
             style={
               active
@@ -548,7 +548,7 @@ export function DailyPlansSection({
         return (
           <article
             key={plan.id}
-            className="relative overflow-hidden rounded-2xl border bg-gradient-to-b from-white/[0.05] to-white/[0.015] p-4 backdrop-blur shadow-[0_16px_44px_-26px_rgba(0,0,0,0.85)] transition-colors sm:p-6"
+            className="relative overflow-hidden rounded-2xl border bg-gradient-to-b from-white/[0.05] to-white/[0.015] p-4 backdrop-blur shadow-[0_16px_44px_-26px_var(--card-shadow)] transition-colors sm:p-6"
             style={{ borderColor: accent.border }}
           >
             <span
@@ -559,7 +559,7 @@ export function DailyPlansSection({
             <div className="flex flex-wrap items-start gap-3 mb-4">
               <div
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-white/5"
-                style={{ color: accent.color, borderColor: `${accent.color}40` }}
+                style={{ color: accent.color, borderColor: `color-mix(in srgb, ${accent.color} 25%, transparent)` }}
               >
                 <Icon className="w-5 h-5" />
               </div>
@@ -701,7 +701,7 @@ export function DailyPlansSection({
                 </p>
                 <p
                   className="text-3xl sm:text-4xl font-extrabold tabular-nums text-center"
-                  style={{ color: timerRunning ? accent.color : "white" }}
+                  style={{ color: timerRunning ? accent.color : "var(--text-primary)" }}
                 >
                   {formatClock(liveSecs)}
                 </p>

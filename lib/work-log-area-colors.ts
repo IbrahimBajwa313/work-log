@@ -8,31 +8,30 @@ export type WorkLogAreaColorSet = {
 };
 
 /**
- * Work / deen / fitness palette — distinct hues, contemporary saturation,
- * tuned for dark UI (not neon, not muddy legacy tones).
+ * Work / deen / fitness palette — black-and-white theme, so areas differ by brightness.
  */
 export const WORK_LOG_AREA_COLORS: Record<WorkLogArea, WorkLogAreaColorSet> = {
   work: {
-    color: "#7289FF",
-    border: "rgba(114, 137, 255, 0.34)",
-    softBg: "rgba(114, 137, 255, 0.12)",
-    btnText: "#0A0D18",
+    color: "rgb(var(--fg))",
+    border: "rgb(var(--fg)/0.34)",
+    softBg: "rgb(var(--fg)/0.12)",
+    btnText: "rgb(var(--bg))",
   },
   deen: {
-    color: "#3DD6B0",
-    border: "rgba(61, 214, 176, 0.34)",
-    softBg: "rgba(61, 214, 176, 0.12)",
-    btnText: "#071612",
+    color: "rgb(var(--n-400))",
+    border: "rgb(var(--fg)/0.34)",
+    softBg: "rgb(var(--fg)/0.12)",
+    btnText: "rgb(var(--bg))",
   },
   fitness: {
-    color: "#F0886B",
-    border: "rgba(240, 136, 107, 0.34)",
-    softBg: "rgba(240, 136, 107, 0.12)",
-    btnText: "#160C09",
+    color: "rgb(var(--n-500))",
+    border: "rgb(var(--fg)/0.34)",
+    softBg: "rgb(var(--fg)/0.12)",
+    btnText: "rgb(var(--bg))",
   },
 };
 
-export const WORK_LOG_CUSTOM_PLAN_COLOR = "#A78BFA";
+export const WORK_LOG_CUSTOM_PLAN_COLOR = "rgb(var(--n-400))";
 
 export function workLogAreaColor(area: WorkLogArea): string {
   return WORK_LOG_AREA_COLORS[area].color;
@@ -53,8 +52,8 @@ export function workLogAreaColorsForKind(
   if (kind === "work") return WORK_LOG_AREA_COLORS.work;
   return {
     color: WORK_LOG_CUSTOM_PLAN_COLOR,
-    border: "rgba(167, 139, 250, 0.34)",
-    softBg: "rgba(167, 139, 250, 0.12)",
-    btnText: "#0D0A14",
+    border: "rgb(var(--fg)/0.34)",
+    softBg: "rgb(var(--fg)/0.12)",
+    btnText: "rgb(var(--bg))",
   };
 }

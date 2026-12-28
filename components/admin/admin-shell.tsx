@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeToggle } from "@/components/theme-toggle";
 import Link from "next/link";
 import { Loader2, Moon, Sun, Target } from "lucide-react";
 import { useAdminSessionGate } from "@/hooks/useAdminSessionGate";
@@ -23,7 +24,7 @@ const inputClass =
 const navLinkClass = (isActive: boolean) =>
   `inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-semibold transition-colors ${
     isActive
-      ? "bg-[var(--accent-cyan)] text-[#070d0d]"
+      ? "bg-[var(--accent-cyan)] text-black"
       : "text-[var(--text-secondary)] hover:text-white hover:bg-white/5"
   }`;
 
@@ -73,7 +74,7 @@ export function AdminShell({ active, title, subtitle, bare, children }: AdminShe
             </div>
             <button
               type="submit"
-              className="w-full bg-[var(--accent-cyan)] hover:opacity-90 text-[#070d0d] font-extrabold py-2.5 px-4 rounded-md"
+              className="w-full bg-[var(--accent-cyan)] hover:opacity-90 text-black font-extrabold py-2.5 px-4 rounded-md"
             >
               Login
             </button>
@@ -101,7 +102,7 @@ export function AdminShell({ active, title, subtitle, bare, children }: AdminShe
               Work log
             </Link>
             <span className="hidden h-4 w-px bg-[var(--card-border)] sm:block" aria-hidden />
-            <Link href="/" className={navLinkClass(false)}>
+            <Link href="/work-log" className={navLinkClass(false)}>
               Dashboard
             </Link>
             <Link href="/monthly-targets" className={navLinkClass(false)}>
@@ -116,6 +117,7 @@ export function AdminShell({ active, title, subtitle, bare, children }: AdminShe
               <Moon className="h-3.5 w-3.5 sm:mr-1" />
               <span className="hidden sm:inline">Evening</span>
             </Link>
+            <ThemeToggle />
             <button
               type="button"
               onClick={() => void logout()}

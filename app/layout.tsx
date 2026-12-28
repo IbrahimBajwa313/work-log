@@ -9,16 +9,16 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: {
-    default: "Work Logging — Daily productivity & time tracking",
-    template: "%s | Work Logging",
+    default: "Azkar — Morning and evening remembrance",
+    template: "%s | Azkar",
   },
   description:
-    "Track working hours, manage daily tasks with priorities, log Deen and fitness goals, and review streaks and weekly charts.",
+    "Read the morning and evening azkar from the Sunnah in Arabic with translation, count each one, and get a reminder after Fajr and after Asr.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Work Log",
+    title: "Azkar",
   },
   formatDetection: {
     telephone: false,
@@ -33,14 +33,20 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#00ffcc",
+  themeColor: "#000000",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta name="mobile-web-app-capable" content="yes" />
+        {/* Runs before first paint, so light mode never flashes dark. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}`,
+          }}
+        />
       </head>
       <body className={`${inter.variable} font-sans antialiased flex min-h-screen flex-col`}>
         <PwaShell />

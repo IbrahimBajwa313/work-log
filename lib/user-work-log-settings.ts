@@ -50,14 +50,14 @@ export const userWorkLogSettingsCollection =
 export const PRIMARY_PERSON_ID = "primary";
 
 const PERSON_COLORS = [
-  "#22d3ee",
-  "#a78bfa",
-  "#f472b6",
-  "#34d399",
-  "#fbbf24",
-  "#fb7185",
-  "#60a5fa",
-  "#c084fc",
+  "#767676",
+  "#8f8f8f",
+  "#666666",
+  "#9c9c9c",
+  "#6e6e6e",
+  "#868686",
+  "#5c5c5c",
+  "#a3a3a3",
 ] as const;
 
 export type WorkLogPerson = {

@@ -75,7 +75,7 @@ const SETTINGS_INPUT_CLASS =
   "w-full rounded-xl border border-[var(--card-border)] bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-[var(--text-secondary)]/70 transition-colors focus:border-[var(--accent-cyan)]/50 focus:outline-none focus:ring-2 focus:ring-[var(--accent-cyan)]/25";
 
 const SETTINGS_PRIMARY_BTN =
-  "inline-flex touch-target items-center justify-center gap-2 rounded-xl bg-[var(--accent-cyan)] px-4 py-2.5 text-sm font-bold text-[#070d0d] shadow-[0_0_20px_-6px_var(--accent-cyan-glow)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none";
+  "inline-flex touch-target items-center justify-center gap-2 rounded-xl bg-[var(--accent-cyan)] px-4 py-2.5 text-sm font-bold text-black shadow-[0_0_20px_-6px_var(--accent-cyan-glow)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none";
 
 function SettingsSection({
   id,
@@ -231,7 +231,7 @@ function TemplateCategoryPicker({
               type="button"
               onClick={() => onSelect({ kind: "core", list: cat })}
               className={`touch-target inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
-                active ? "text-[#070d0d]" : "hover:text-white"
+                active ? "text-black" : "hover:text-white"
               }`}
               style={
                 active
@@ -259,17 +259,17 @@ function TemplateCategoryPicker({
                 type="button"
                 onClick={() => onSelect({ kind: "custom", title })}
                 className={`touch-target inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
-                  active ? "text-[#070d0d]" : "hover:text-white"
+                  active ? "text-black" : "hover:text-white"
                 }`}
                 style={
                   active
                     ? {
                         background: WORK_LOG_CUSTOM_PLAN_COLOR,
-                        borderColor: "rgba(167, 139, 250, 0.34)",
+                        borderColor: "rgb(var(--fg)/0.34)",
                       }
                     : {
-                        borderColor: "rgba(167, 139, 250, 0.34)",
-                        background: "rgba(167, 139, 250, 0.12)",
+                        borderColor: "rgb(var(--fg)/0.34)",
+                        background: "rgb(var(--fg)/0.12)",
                         color: WORK_LOG_CUSTOM_PLAN_COLOR,
                       }
                 }
@@ -311,7 +311,7 @@ export function PersonTabs({
               ? "border-white/30 bg-white/10 text-white"
               : "border-[var(--card-border)] bg-white/5 text-[var(--text-secondary)] hover:text-white"
           }`}
-          style={activePersonId === p.id ? { borderColor: `${p.color}88`, color: p.color } : undefined}
+          style={activePersonId === p.id ? { borderColor: `color-mix(in srgb, ${p.color} 53%, transparent)`, color: "var(--text-primary)" } : undefined}
         >
           <span
             className="inline-block w-2 h-2 rounded-full mr-1.5 align-middle"
@@ -368,7 +368,7 @@ export function DailyGoalProgress({
         <div
           className={`h-full rounded-full transition-all duration-700 ${
             met
-              ? "bg-gradient-to-r from-emerald-400 to-emerald-300 shadow-[0_0_14px_-2px_rgba(52,211,153,0.6)]"
+              ? "bg-gradient-to-r from-emerald-400 to-emerald-300 shadow-[0_0_14px_-2px_rgb(var(--fg)/0.6)]"
               : "bg-gradient-to-r from-[var(--accent-cyan)] to-[var(--accent-cyan-2)] shadow-[0_0_14px_-2px_var(--accent-cyan-glow)]"
           }`}
           style={{ width: `${pct}%` }}
@@ -592,7 +592,7 @@ export function WorkLogSettingsContent({
                 >
                   <span
                     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10"
-                    style={{ background: `${p.color}18` }}
+                    style={{ background: `color-mix(in srgb, ${p.color} 9%, transparent)` }}
                   >
                     <span className="h-2.5 w-2.5 rounded-full" style={{ background: p.color }} />
                   </span>
@@ -791,7 +791,7 @@ export function WorkLogSettingsContent({
                         PRIORITY_STYLES[p].className
                       } ${
                         newTemplatePriority === p
-                          ? "ring-2 ring-white/25 ring-offset-1 ring-offset-[#0d1414]"
+                          ? "ring-2 ring-white/25 ring-offset-1 ring-offset-neutral-900"
                           : "opacity-45 hover:opacity-80"
                       }`}
                     >
