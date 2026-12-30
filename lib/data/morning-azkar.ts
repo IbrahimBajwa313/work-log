@@ -258,6 +258,15 @@ export const MORNING_ADHKAR: AdhkarItem[] = [
     virtue:
       "Juwayriyyah b. al-Ḥārith (raḍiy Allāhu ʿanhā) reported that the Prophet ﷺ said: \"I recited four phrases three times after I left you. If everything that you have said today was put in the scales, [the above] would outweigh it.\" (Muslim 2140, Abū Dāwūd 1503)",
   },
+  {
+    id: "protection-from-evil",
+    title: "Protection from all Evil",
+    arabic: "أَعُوْذُ بِكَلِمَاتِ اللّٰهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.",
+    repeatCount: 3,
+    translation: "I seek protection in Allah's perfect words from the evil of whatever He has created.",
+    virtue:
+      "Khawlah b. Ḥakīm (raḍiy Allāhu ʿanhā) narrates that the Messenger of Allah ﷺ said: \"Whoever stops at a place and says [the above], nothing will harm him until he departs from that place.\" (Muslim 2708)",
+  },
 ];
 
 export function getMorningAdhkarById(id: string): AdhkarItem | undefined {
