@@ -31,7 +31,7 @@ const manifest = {
   name: "Azkar",
   short_name: "Azkar",
   description:
-    "Morning and evening azkar from the Sunnah, with reminders after Fajr and after Asr.",
+    "Morning, evening and namaz azkar from the Sunnah, with reminders after Fajr and after Asr.",
   start_url: "/",
   scope: "/",
   display: "standalone",
@@ -61,12 +61,6 @@ const manifest = {
   ],
   shortcuts: [
     {
-      name: "Work log",
-      short_name: "Work log",
-      url: "/work-log",
-      icons: [{ src: "/pwa/icon-192.png", sizes: "192x192", type: "image/png" }],
-    },
-    {
       name: "Morning Azkar",
       short_name: "Morning",
       url: "/morning-azkar",
@@ -76,6 +70,12 @@ const manifest = {
       name: "Evening Azkar",
       short_name: "Evening",
       url: "/evening-azkar",
+      icons: [{ src: "/pwa/icon-192.png", sizes: "192x192", type: "image/png" }],
+    },
+    {
+      name: "After Namaz",
+      short_name: "After Namaz",
+      url: "/after-namaz-azkar",
       icons: [{ src: "/pwa/icon-192.png", sizes: "192x192", type: "image/png" }],
     },
   ],

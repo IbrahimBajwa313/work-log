@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { AppSplash } from "@/components/app-splash";
 import { AzkarReaderView } from "@/components/azkar/azkar-reader-view";
 
 export const metadata: Metadata = {
@@ -9,9 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function MorningAzkarPage() {
-  return (
-    <Suspense fallback={<AppSplash />}>
-      <AzkarReaderView period="morning" />
-    </Suspense>
-  );
+  return <AzkarReaderView collection="morning" />;
 }

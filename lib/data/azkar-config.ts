@@ -1,56 +1,57 @@
-import type { AzkarPeriod } from "@/lib/azkar";
-import { EVENING_ADHKAR, EVENING_ADHKAR_INTRO } from "@/lib/data/evening-azkar";
-import { MORNING_ADHKAR, MORNING_ADHKAR_INTRO } from "@/lib/data/morning-azkar";
+import type { AzkarCollection } from "@/lib/azkar";
+import { EVENING_ADHKAR_INTRO } from "@/lib/data/evening-azkar";
+import { MORNING_ADHKAR_INTRO } from "@/lib/data/morning-azkar";
+import { AFTER_NAMAZ_ADHKAR_INTRO, IN_NAMAZ_ADHKAR_INTRO } from "@/lib/data/namaz-azkar";
 
-export type AzkarPeriodConfig = {
-  period: AzkarPeriod;
+const ACCENT = {
+  accentText: "text-neutral-300",
+  accentBorder: "border-neutral-400/35",
+  accentBg: "bg-neutral-400/5",
+  accentMuted: "text-neutral-400",
+  progressFrom: "from-neutral-400",
+  progressTo: "to-white",
+};
+
+export type AzkarConfig = typeof ACCENT & {
   title: string;
   intro: string;
   label: string;
+  /** Shown at the end of the list, as in "the end of the morning adhkār". */
+  name: string;
   completeLabel: string;
-  signInMessage: string;
-  accentText: string;
-  accentBorder: string;
-  accentBg: string;
-  accentMuted: string;
-  progressFrom: string;
-  progressTo: string;
-  headerIcon: "sun" | "moon";
 };
 
-export const AZKAR_PERIOD_CONFIG: Record<AzkarPeriod, AzkarPeriodConfig> = {
+export const AZKAR_CONFIG: Record<AzkarCollection, AzkarConfig> = {
   morning: {
-    period: "morning",
+    ...ACCENT,
     title: "Morning Adhkar",
     intro: MORNING_ADHKAR_INTRO,
     label: "Azkar · Morning",
+    name: "morning",
     completeLabel: "Morning Azkar complete",
-    signInMessage: "Sign in to track your morning adhkār.",
-    accentText: "text-neutral-300",
-    accentBorder: "border-neutral-400/35",
-    accentBg: "bg-neutral-400/5",
-    accentMuted: "text-neutral-400",
-    progressFrom: "from-neutral-400",
-    progressTo: "to-white",
-    headerIcon: "sun",
   },
   evening: {
-    period: "evening",
+    ...ACCENT,
     title: "Evening Adhkar",
     intro: EVENING_ADHKAR_INTRO,
     label: "Azkar · Evening",
+    name: "evening",
     completeLabel: "Evening Azkar complete",
-    signInMessage: "Sign in to track your evening adhkār.",
-    accentText: "text-neutral-300",
-    accentBorder: "border-neutral-400/35",
-    accentBg: "bg-neutral-400/5",
-    accentMuted: "text-neutral-400",
-    progressFrom: "from-neutral-400",
-    progressTo: "to-white",
-    headerIcon: "moon",
+  },
+  "after-namaz": {
+    ...ACCENT,
+    title: "Adhkar After Namaz",
+    intro: AFTER_NAMAZ_ADHKAR_INTRO,
+    label: "Azkar · After namaz",
+    name: "after-namaz",
+    completeLabel: "Azkar after namaz complete",
+  },
+  "in-namaz": {
+    ...ACCENT,
+    title: "Adhkar of Namaz",
+    intro: IN_NAMAZ_ADHKAR_INTRO,
+    label: "Azkar · In namaz",
+    name: "namaz",
+    completeLabel: "",
   },
 };
-
-export function getAdhkarForPeriod(period: AzkarPeriod) {
-  return period === "morning" ? MORNING_ADHKAR : EVENING_ADHKAR;
-}

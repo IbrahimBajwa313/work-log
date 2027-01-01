@@ -1,6 +1,5 @@
 /**
- * In-memory rate limiter for auth endpoints.
- * Keys can be IP-only or composite e.g. `email:user@x.com`.
+ * In-memory rate limiter, keyed by any string, e.g. `reminders:ip:1.2.3.4`.
  */
 const buckets: Map<string, { count: number; resetAt: number }> = new Map();
 

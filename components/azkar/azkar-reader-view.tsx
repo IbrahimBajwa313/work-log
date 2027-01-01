@@ -1,71 +1,75 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
-  Loader2,
   Minus,
   Moon,
   Plus,
   Sun,
   Type,
 } from "lucide-react";
-import type { AdhkarItem, AzkarPeriod } from "@/lib/azkar";
+import type { AdhkarItem, AfterNamaz, AzkarCollection, AzkarProgressSummary } from "@/lib/azkar";
 import { computeAzkarProgress, getAdhkarCount } from "@/lib/azkar";
-import { AZKAR_PERIOD_CONFIG, getAdhkarForPeriod } from "@/lib/data/azkar-config";
-import { useWorkLogSessionGate } from "@/hooks/useWorkLogSessionGate";
-import { fetchAzkarState, patchAzkar } from "@/lib/offline/azkar-api";
-import { useOnlineStatus } from "@/hooks/useOnlineStatus";
-import { AppSplash } from "@/components/app-splash";
+import { loadProgress, localDateKey, saveProgress, type DayProgress } from "@/lib/azkar-progress";
+import { AZKAR_INTRO_UR, getAdhkarUrdu } from "@/lib/data/azkar-ur";
+import { AZKAR_CONFIG, type AzkarConfig } from "@/lib/data/azkar-config";
+import { EVENING_ADHKAR } from "@/lib/data/evening-azkar";
+import { MORNING_ADHKAR } from "@/lib/data/morning-azkar";
+import { getAfterNamazAdhkar, IN_NAMAZ_ADHKAR } from "@/lib/data/namaz-azkar";
+import { getCurrentNamaz } from "@/lib/prayer-times";
+import { useLang, type Lang } from "@/hooks/useLang";
+import { usePrayerDay } from "@/hooks/usePrayerDay";
 import { SkyScene } from "@/components/azkar/sky-scene";
 import { indoPak } from "@/lib/fonts";
 
-type AzkarApiState = {
-  items: AdhkarItem[];
-  counts: Record<string, number>;
-  complete: boolean;
-  total: number;
-  read: number;
-  secondsSpent: number;
-};
+const AFTER_NAMAZ: [AfterNamaz, string][] = [
+  ["fajr", "Fajr"],
+  ["dhuhr", "Dhuhr"],
+  ["asr", "Asr"],
+  ["maghrib", "Maghrib"],
+  ["isha", "Isha"],
+  ["witr", "Witr"],
+];
 
-function formatDuration(totalSeconds: number): string {
+const ICONS = { morning: Sun, evening: Moon, "after-namaz": CheckCircle2, "in-namaz": BookOpen };
+
+function getItems(collection: AzkarCollection, namaz: AfterNamaz): AdhkarItem[] {
+  switch (collection) {
+    case "morning":
+      return MORNING_ADHKAR;
+    case "evening":
+      return EVENING_ADHKAR;
+    case "after-namaz":
+      return getAfterNamazAdhkar(namaz);
+    case "in-namaz":
+      return IN_NAMAZ_ADHKAR;
+  }
+}
+
+function formatDuration(totalSeconds: number, lang: Lang): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
   const h = Math.floor(safe / 3600);
   const m = Math.floor((safe % 3600) / 60);
   const s = safe % 60;
+  if (lang === "ur") {
+    if (h > 0) return `${h} گھنٹے ${m} منٹ`;
+    if (m > 0) return `${m} منٹ ${s} سیکنڈ`;
+    return `${s} سیکنڈ`;
+  }
   if (h > 0) return `${h}h ${m}m ${s}s`;
   if (m > 0) return `${m}m ${s}s`;
   return `${s}s`;
 }
 
-function localDateKey(d = new Date()): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
-function buildInitialAzkarState(period: AzkarPeriod): AzkarApiState {
-  const items = getAdhkarForPeriod(period);
-  const counts: Record<string, number> = {};
-  const { total, read, complete } = computeAzkarProgress(counts, items);
-  return {
-    items,
-    counts,
-    complete,
-    total,
-    read,
-    secondsSpent: 0,
-  };
-}
 const AZKAR_FONT_SIZE_KEY = "azkar-arabic-font-size";
 const AZKAR_FONT_SIZES_PX = [18, 22, 26, 30, 34, 38] as const;
 const AZKAR_FONT_SIZE_DEFAULT_INDEX = 1;
@@ -134,6 +138,7 @@ function AzkarFontSizeControls({
   onIncrease: () => void;
   layout?: "default" | "sidebar";
 }) {
+  const { t } = useLang();
   const buttonClass =
     "inline-flex items-center justify-center rounded-lg border border-[var(--card-border)] bg-white/5 text-white transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40";
   const buttonSize = layout === "sidebar" ? "h-9 w-9" : "h-10 w-10";
@@ -141,9 +146,7 @@ function AzkarFontSizeControls({
   return (
     <div
       className={
-        layout === "sidebar"
-          ? "flex items-center justify-between gap-2"
-          : "flex items-center gap-2"
+        layout === "sidebar" ? "flex items-center justify-between gap-2" : "flex items-center gap-2"
       }
     >
       <button
@@ -151,13 +154,15 @@ function AzkarFontSizeControls({
         onClick={onDecrease}
         disabled={!canDecrease}
         className={`${buttonClass} ${buttonSize}`}
-        aria-label="Decrease azkar text size"
+        aria-label={t("Decrease azkar text size")}
       >
         <Minus className="h-4 w-4" />
       </button>
       <span
         className={`tabular-nums font-bold text-white ${
-          layout === "sidebar" ? "min-w-[4rem] text-center text-sm" : "min-w-[3.5rem] text-center text-sm"
+          layout === "sidebar"
+            ? "min-w-[4rem] text-center text-sm"
+            : "min-w-[3.5rem] text-center text-sm"
         }`}
         aria-live="polite"
       >
@@ -168,7 +173,7 @@ function AzkarFontSizeControls({
         onClick={onIncrease}
         disabled={!canIncrease}
         className={`${buttonClass} ${buttonSize}`}
-        aria-label="Increase azkar text size"
+        aria-label={t("Increase azkar text size")}
       >
         <Plus className="h-4 w-4" />
       </button>
@@ -177,73 +182,79 @@ function AzkarFontSizeControls({
 }
 
 function AzkarDesktopSidebar({
-  state,
+  summary,
   config,
   progressPct,
   totalSecondsSpent,
   fontSize,
 }: {
-  state: AzkarApiState;
-  config: (typeof AZKAR_PERIOD_CONFIG)[AzkarPeriod];
+  /** Null hides the progress and time blocks. */
+  summary: AzkarProgressSummary | null;
+  config: AzkarConfig;
   progressPct: number;
   totalSecondsSpent: number;
   fontSize: ReturnType<typeof useAzkarFontSize>;
 }) {
+  const { lang, t } = useLang();
   return (
     // SiteHeader height at sm+: 73px plus its .safe-top padding; keep in sync with site-header.tsx
     <aside
-      className="hidden sm:block shrink-0 sticky top-[calc(73px+max(0.75rem,env(safe-area-inset-top,0px)))] h-[calc(100dvh-73px-max(0.75rem,env(safe-area-inset-top,0px)))] w-[11.5rem] md:w-52 lg:w-60 xl:w-64 py-6 pl-4 md:pl-6"
-      aria-label="Reading progress and settings"
+      className="hidden sm:block shrink-0 sticky top-[calc(73px+max(0.75rem,env(safe-area-inset-top,0px)))] h-[calc(100dvh-73px-max(0.75rem,env(safe-area-inset-top,0px)))] w-[11.5rem] md:w-52 lg:w-60 xl:w-64 py-6 ps-4 md:ps-6"
+      aria-label={t("Reading progress and settings")}
     >
       <div className="glass-card flex max-h-full flex-col gap-4 overflow-y-auto rounded-2xl p-4 md:p-5">
-        <div>
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-            Progress
-          </p>
-          <div className="flex items-center gap-3 md:gap-4">
-            <div
-              className="relative h-28 w-3 shrink-0 overflow-hidden rounded-full bg-white/10 ring-1 ring-white/10 md:h-36 lg:h-44"
-              aria-hidden
-            >
-              <AzkarProgressFill progressPct={progressPct} config={config} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-2xl font-extrabold tabular-nums leading-none text-white md:text-3xl">
-                {state.read}
-                <span className="text-lg font-bold text-[var(--text-secondary)] md:text-xl">
-                  /{state.total}
-                </span>
+        {summary ? (
+          <>
+            <div>
+              <p className="mb-3 text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                {t("Progress")}
               </p>
-              <p className="mt-1.5 text-xs font-semibold text-[var(--text-secondary)]">
-                {Math.round(progressPct)}% complete
-              </p>
-              {state.complete ? (
-                <span
-                  className={`mt-2 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${config.accentText} ${config.accentBorder} ${config.accentBg}`}
+              <div className="flex items-center gap-3 md:gap-4">
+                <div
+                  className="relative h-28 w-3 shrink-0 overflow-hidden rounded-full bg-white/10 ring-1 ring-white/10 md:h-36 lg:h-44"
+                  aria-hidden
                 >
-                  <CheckCircle2 className="h-3 w-3" />
-                  Done
-                </span>
-              ) : null}
+                  <AzkarProgressFill progressPct={progressPct} config={config} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-2xl font-extrabold tabular-nums leading-none text-white md:text-3xl">
+                    {summary.read}
+                    <span className="text-lg font-bold text-[var(--text-secondary)] md:text-xl">
+                      /{summary.total}
+                    </span>
+                  </p>
+                  <p className="mt-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+                    {Math.round(progressPct)}% {t("complete")}
+                  </p>
+                  {summary.complete ? (
+                    <span
+                      className={`mt-2 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${config.accentText} ${config.accentBorder} ${config.accentBg}`}
+                    >
+                      <CheckCircle2 className="h-3 w-3" />
+                      {t("Done")}
+                    </span>
+                  ) : null}
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
 
-        <div className={`rounded-xl border p-3 ${config.accentBorder} ${config.accentBg}`}>
-          <div className="mb-1 flex items-center gap-1.5 text-[var(--text-secondary)]">
-            <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span className="text-[10px] font-bold uppercase tracking-wide">Time spent</span>
-          </div>
-          <p className="text-lg font-bold tabular-nums text-white md:text-xl">
-            {formatDuration(totalSecondsSpent)}
-          </p>
-        </div>
+            <div className={`rounded-xl border p-3 ${config.accentBorder} ${config.accentBg}`}>
+              <div className="mb-1 flex items-center gap-1.5 text-[var(--text-secondary)]">
+                <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                <span className="text-[10px] font-bold uppercase tracking-wide">{t("Time spent")}</span>
+              </div>
+              <p className="text-lg font-bold tabular-nums text-white md:text-xl">
+                {formatDuration(totalSecondsSpent, lang)}
+              </p>
+            </div>
+          </>
+        ) : null}
 
-        <div className="border-t border-[var(--card-border)] pt-4">
+        <div className={summary ? "border-t border-[var(--card-border)] pt-4" : undefined}>
           <div className="mb-3 flex items-center gap-2">
             <Type className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" aria-hidden />
             <span className="text-[10px] font-bold uppercase tracking-wide text-[var(--text-secondary)]">
-              Arabic text size
+              {t("Arabic text size")}
             </span>
           </div>
           <AzkarFontSizeControls
@@ -270,13 +281,14 @@ function AzkarMobileBottomBar({
   onIncrease,
 }: {
   progressPct: number;
-  config: (typeof AZKAR_PERIOD_CONFIG)[AzkarPeriod];
+  config: AzkarConfig;
   arabicFontSizePx: number;
   canDecrease: boolean;
   canIncrease: boolean;
   onDecrease: () => void;
   onIncrease: () => void;
 }) {
+  const { t } = useLang();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -289,7 +301,7 @@ function AzkarMobileBottomBar({
     <div
       className="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--card-border)] bg-neutral-950/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-8px_32px_rgba(0,0,0,0.45)] sm:hidden"
       role="toolbar"
-      aria-label="Azkar text size"
+      aria-label={t("Azkar text size")}
     >
       <div className="relative h-1.5 overflow-hidden bg-white/10" aria-hidden>
         <AzkarProgressFill progressPct={progressPct} config={config} horizontal />
@@ -297,7 +309,7 @@ function AzkarMobileBottomBar({
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
         <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
           <Type className="h-4 w-4 shrink-0" aria-hidden />
-          <span className="font-semibold text-white">Text size</span>
+          <span className="font-semibold text-white">{t("Text size")}</span>
         </div>
         <AzkarFontSizeControls
           arabicFontSizePx={arabicFontSizePx}
@@ -308,15 +320,16 @@ function AzkarMobileBottomBar({
         />
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }
 
 function AdhkarCard({
   item,
+  text,
   index,
+  counted,
   count,
-  busy,
   onIncrement,
   onComplete,
   onReset,
@@ -324,19 +337,22 @@ function AdhkarCard({
   arabicFontSizePx,
 }: {
   item: AdhkarItem;
+  /** The title, translation and virtue in the chosen language. */
+  text: Pick<AdhkarItem, "title" | "translation" | "virtue">;
   index: number;
+  counted: boolean;
   count: number;
-  busy: boolean;
   onIncrement: () => void;
   onComplete: () => void;
   onReset: () => void;
-  config: (typeof AZKAR_PERIOD_CONFIG)[AzkarPeriod];
+  config: AzkarConfig;
   arabicFontSizePx: number;
 }) {
+  const { t } = useLang();
   const [openTranslation, setOpenTranslation] = useState(false);
   const [openVirtue, setOpenVirtue] = useState(false);
-  const hasVirtue = item.virtue.trim().length > 0;
-  const done = count >= item.repeatCount;
+  const hasVirtue = text.virtue.trim().length > 0;
+  const done = counted && count >= item.repeatCount;
   const showTasbih = item.repeatCount > 1 || !done;
 
   const tasbihButtonClass =
@@ -347,15 +363,19 @@ function AdhkarCard({
   return (
     <article
       className={`rounded-xl border p-5 transition-colors ${
-        done ? `${config.accentBorder} ${config.accentBg}` : "border-[var(--card-border)] bg-[var(--card-bg)]/80"
+        done
+          ? `${config.accentBorder} ${config.accentBg}`
+          : "border-[var(--card-border)] bg-[var(--card-bg)]/80"
       }`}
     >
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2 mb-2">
           <span className="text-xs font-bold text-[var(--text-secondary)]">#{index + 1}</span>
-          <h2 className="text-base font-bold text-white">{item.title}</h2>
+          <h2 className="text-base font-bold text-white">{text.title}</h2>
           {item.repeatCount > 1 ? (
-            <span className={`text-xs font-semibold rounded-full border px-2 py-0.5 ${config.accentText} border-current/30 bg-white/5`}>
+            <span
+              className={`text-xs font-semibold rounded-full border px-2 py-0.5 ${config.accentText} border-current/30 bg-white/5`}
+            >
               ×{item.repeatCount}
             </span>
           ) : null}
@@ -375,11 +395,17 @@ function AdhkarCard({
             onClick={() => setOpenTranslation((v) => !v)}
             className="w-full flex items-center justify-between rounded-lg border border-[var(--card-border)] bg-white/5 px-3 py-2 text-sm font-semibold text-[var(--accent-cyan)] hover:bg-white/10"
           >
-            Translation
-            {openTranslation ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            {t("Translation")}
+            {openTranslation ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
           </button>
           {openTranslation ? (
-            <p className="text-sm leading-relaxed text-[var(--text-secondary)] px-1">{item.translation}</p>
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)] px-1">
+              {text.translation}
+            </p>
           ) : null}
 
           {hasVirtue ? (
@@ -389,67 +415,75 @@ function AdhkarCard({
                 onClick={() => setOpenVirtue((v) => !v)}
                 className={`w-full flex items-center justify-between rounded-lg border border-[var(--card-border)] bg-white/5 px-3 py-2 text-sm font-semibold ${config.accentText} hover:bg-white/10`}
               >
-                Virtue
-                {openVirtue ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                {t(counted ? "Virtue" : "When to say it")}
+                {openVirtue ? (
+                  <ChevronUp className="w-4 h-4" />
+                ) : (
+                  <ChevronDown className="w-4 h-4" />
+                )}
               </button>
               {openVirtue ? (
-                <p className="text-sm leading-relaxed text-[var(--text-secondary)] px-1">{item.virtue}</p>
+                <p className="text-sm leading-relaxed text-[var(--text-secondary)] px-1">
+                  {text.virtue}
+                </p>
               ) : null}
             </>
           ) : null}
 
-          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
-              <p
-                className={`text-3xl font-extrabold tabular-nums leading-none ${
-                  done ? config.accentText : "text-white"
-                }`}
-                aria-live="polite"
-              >
-                {count}
-                <span className="text-xl font-bold text-[var(--text-secondary)]">/{item.repeatCount}</span>
-              </p>
-              {done ? (
-                <span className={`inline-flex items-center gap-1 text-xs font-bold ${config.accentText}`}>
-                  <CheckCircle2 className="h-4 w-4" />
-                  Done
-                </span>
-              ) : null}
-            </div>
-
-            <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
-              {showTasbih ? (
-                <>
-                  <button
-                    type="button"
-                    disabled={busy || done}
-                    onClick={onComplete}
-                    className={secondaryButtonClass}
-                  >
-                    Mark complete
-                  </button>
-                  <button
-                    type="button"
-                    disabled={done}
-                    onClick={onIncrement}
-                    className={tasbihButtonClass}
-                    aria-label={`Count one repetition (${count} of ${item.repeatCount})`}
-                  >
-                    +1
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={onReset}
-                  className={secondaryButtonClass}
+          {counted ? (
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <p
+                  className={`text-3xl font-extrabold tabular-nums leading-none ${
+                    done ? config.accentText : "text-white"
+                  }`}
+                  aria-live="polite"
                 >
-                  Reset
-                </button>
-              )}
+                  {count}
+                  <span className="text-xl font-bold text-[var(--text-secondary)]">
+                    /{item.repeatCount}
+                  </span>
+                </p>
+                {done ? (
+                  <span
+                    className={`inline-flex items-center gap-1 text-xs font-bold ${config.accentText}`}
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    {t("Done")}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+                {showTasbih ? (
+                  <>
+                    <button
+                      type="button"
+                      disabled={done}
+                      onClick={onComplete}
+                      className={secondaryButtonClass}
+                    >
+                      {t("Mark complete")}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={done}
+                      onClick={onIncrement}
+                      className={tasbihButtonClass}
+                      dir="ltr"
+                      aria-label={`${t("Count one repetition")} (${count} ${t("of")} ${item.repeatCount})`}
+                    >
+                      +1
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" onClick={onReset} className={secondaryButtonClass}>
+                    {t("Reset")}
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
+          ) : null}
         </div>
       </div>
     </article>
@@ -462,250 +496,70 @@ function AzkarProgressFill({
   horizontal = false,
 }: {
   progressPct: number;
-  config: (typeof AZKAR_PERIOD_CONFIG)[AzkarPeriod];
+  config: AzkarConfig;
   horizontal?: boolean;
 }) {
   const scale = Math.max(0, Math.min(1, progressPct / 100));
   return (
     <div
-      className={`absolute inset-0 ${horizontal ? "bg-gradient-to-r" : "bg-gradient-to-b"} ${config.progressFrom} ${config.progressTo} transition-transform duration-500 ease-out`}
+      className={`absolute inset-0 ${horizontal ? "origin-left bg-gradient-to-r rtl:origin-right rtl:bg-gradient-to-l" : "origin-top bg-gradient-to-b"} ${config.progressFrom} ${config.progressTo} transition-transform duration-500 ease-out`}
       style={{
         transform: horizontal ? `scaleX(${scale})` : `scaleY(${scale})`,
-        transformOrigin: horizontal ? "left" : "top",
       }}
     />
   );
 }
 
-export function AzkarReaderView({ period }: { period: AzkarPeriod }) {
-  const config = AZKAR_PERIOD_CONFIG[period];
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const { ready, isAuthenticated, user } = useWorkLogSessionGate();
-  const online = useOnlineStatus();
+export function AzkarReaderView({ collection }: { collection: AzkarCollection }) {
+  const config = AZKAR_CONFIG[collection];
+  const { lang, t } = useLang();
+  const HeaderIcon = ICONS[collection];
+  // These are learned before the prayer, not counted on a phone during it.
+  const counted = collection !== "in-namaz";
 
-  const dateKey = searchParams.get("date") || localDateKey();
-  // Only the work log links here with a date.
-  const fromWorkLog = searchParams.has("date");
-  const backLabel = fromWorkLog ? "Back to Work Log" : "Back to home";
-  const personId = searchParams.get("personId") || "primary";
+  const { now, times } = usePrayerDay();
+  const [pickedNamaz, setPickedNamaz] = useState<AfterNamaz | null>(null);
+  const namaz = pickedNamaz ?? (now && times ? getCurrentNamaz(times, now) : "fajr");
+  const items = getItems(collection, namaz);
+  const setId = collection === "after-namaz" ? `after-${namaz}` : collection;
 
-  const [state, setState] = useState<AzkarApiState | null>(() => buildInitialAzkarState(period));
-  const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const [error, setError] = useState("");
+  const [progress, setProgress] = useState<DayProgress>({ date: "", counts: {}, seconds: 0 });
   const fontSize = useAzkarFontSize();
 
-  // Reading-time tracking. `baseSeconds` is the server total at load time;
-  // `sessionSeconds` is the time accrued (while the tab is visible) this visit.
-  const [baseSeconds, setBaseSeconds] = useState(0);
-  const [sessionSeconds, setSessionSeconds] = useState(0);
-  const baseLoadedRef = useRef(false);
-  const sessionElapsedRef = useRef(0);
-  const pendingRef = useRef(0);
-  const flushingRef = useRef(false);
+  useEffect(() => setProgress(loadProgress(setId)), [setId]);
 
-  const flushPending = useCallback(
-    (useBeacon: boolean) => {
-      const secs = Math.min(3600, Math.floor(pendingRef.current));
-      if (secs < 1) return;
-      if (flushingRef.current && !useBeacon) return;
-      pendingRef.current -= secs;
-
-      const userId = user?.id;
-      const body = { action: "addTime", seconds: secs };
-
-      if (useBeacon && typeof navigator !== "undefined" && navigator.sendBeacon && userId) {
-        const qs = personId ? `?personId=${encodeURIComponent(personId)}` : "";
-        const url = `/api/work-log/${dateKey}/azkar/${period}${qs}`;
-        const payload = JSON.stringify({ action: "addTime", seconds: secs });
-        navigator.sendBeacon(url, new Blob([payload], { type: "application/json" }));
-      }
-
-      flushingRef.current = true;
-      void patchAzkar(dateKey, period, personId, userId, body)
-        .then((result) => {
-          if (!result.ok) pendingRef.current += secs;
-        })
-        .catch(() => {
-          pendingRef.current += secs;
-        })
-        .finally(() => {
-          flushingRef.current = false;
-        });
-    },
-    [dateKey, period, personId, user?.id]
+  const update = useCallback(
+    (change: (prev: DayProgress) => DayProgress) =>
+      setProgress((prev) => {
+        const next = change(prev.date === localDateKey() ? prev : loadProgress(setId));
+        saveProgress(setId, next);
+        return next;
+      }),
+    [setId],
   );
 
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      const result = await fetchAzkarState(dateKey, period, personId, user?.id);
-      if (!result.ok || !result.state) {
-        throw new Error(result.error ?? "Failed to load");
-      }
-      const data = result.state;
-      const secondsSpent = data.secondsSpent ?? 0;
-      setState({
-        items: data.items as AdhkarItem[],
-        counts: data.counts ?? {},
-        complete: Boolean(data.complete),
-        total: data.total ?? 0,
-        read: data.read ?? 0,
-        secondsSpent,
-      });
-      if (!baseLoadedRef.current) {
-        baseLoadedRef.current = true;
-        setBaseSeconds(secondsSpent);
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : `Failed to load ${period} azkar`);
-    } finally {
-      setLoading(false);
-    }
-  }, [dateKey, personId, period, user?.id]);
+  const setCount = (adhkarId: string, toCount: (current: number) => number) => {
+    // Stay on this prayer even if the next one begins while the user is still reading.
+    setPickedNamaz(namaz);
+    update((prev) => ({
+      ...prev,
+      counts: { ...prev.counts, [adhkarId]: toCount(prev.counts[adhkarId] ?? 0) },
+    }));
+  };
 
+  // Count reading time only while the tab is visible.
   useEffect(() => {
-    if (ready) void load();
-  }, [ready, load]);
-
-  // Count reading time only while the tab is visible; flush periodically and
-  // when the page is hidden, navigated away, or unmounted.
-  useEffect(() => {
-    if (!ready) return;
-
-    let last = Date.now();
-    const countId = setInterval(() => {
-      const now = Date.now();
-      const visible =
-        typeof document === "undefined" || document.visibilityState === "visible";
-      if (visible) {
-        // Clamp to guard against device sleep / throttled timers.
-        const delta = Math.min(5, (now - last) / 1000);
-        sessionElapsedRef.current += delta;
-        pendingRef.current += delta;
-        setSessionSeconds(Math.floor(sessionElapsedRef.current));
+    if (!counted) return;
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        update((prev) => ({ ...prev, seconds: prev.seconds + 1 }));
       }
-      last = now;
     }, 1000);
+    return () => clearInterval(id);
+  }, [counted, update]);
 
-    const flushId = setInterval(() => flushPending(false), 30000);
-
-    const onVisibility = () => {
-      last = Date.now();
-      if (typeof document !== "undefined" && document.visibilityState === "hidden") {
-        flushPending(true);
-      }
-    };
-    const onPageHide = () => flushPending(true);
-
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("pagehide", onPageHide);
-
-    return () => {
-      clearInterval(countId);
-      clearInterval(flushId);
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("pagehide", onPageHide);
-      flushPending(true);
-    };
-  }, [ready, flushPending]);
-
-  const totalSecondsSpent = baseSeconds + sessionSeconds;
-
-  const goBack = useCallback(() => {
-    flushPending(true);
-    router.push(fromWorkLog ? "/work-log?tab=deen" : "/");
-  }, [flushPending, fromWorkLog, router]);
-
-  const applyStateFromApi = useCallback((data: NonNullable<Awaited<ReturnType<typeof fetchAzkarState>>["state"]>) => {
-    setState({
-      items: data.items as AdhkarItem[],
-      counts: data.counts ?? {},
-      complete: Boolean(data.complete),
-      total: data.total ?? 0,
-      read: data.read ?? 0,
-      secondsSpent: data.secondsSpent ?? 0,
-    });
-  }, []);
-
-  const patchAdhkar = useCallback(
-    async (
-      adhkarId: string,
-      body: Record<string, unknown>,
-      optimistic?: (prev: AzkarApiState) => AzkarApiState,
-      showBusy = true
-    ) => {
-      if (optimistic) {
-        setState((prev) => (prev ? optimistic(prev) : prev));
-      }
-      if (showBusy) setBusyId(adhkarId);
-      try {
-        const result = await patchAzkar(dateKey, period, personId, user?.id, body);
-        if (!result.ok || !result.state) throw new Error("Failed to save progress");
-        applyStateFromApi(result.state);
-      } catch {
-        setError("Could not save progress. Try again.");
-        void load();
-      } finally {
-        if (showBusy) setBusyId(null);
-      }
-    },
-    [applyStateFromApi, dateKey, load, period, personId, user?.id]
-  );
-
-  const increment = useCallback(
-    (adhkarId: string) => {
-      void patchAdhkar(
-        adhkarId,
-        { action: "increment", adhkarId },
-        (prev) => {
-          const item = prev.items.find((entry) => entry.id === adhkarId);
-          if (!item) return prev;
-          const current = getAdhkarCount(prev.counts, item);
-          if (current >= item.repeatCount) return prev;
-          const counts = { ...prev.counts, [adhkarId]: current + 1 };
-          const { total, read, complete } = computeAzkarProgress(counts, prev.items);
-          return { ...prev, counts, total, read, complete };
-        },
-        false
-      );
-    },
-    [patchAdhkar]
-  );
-
-  const complete = useCallback(
-    (adhkarId: string) => {
-      void patchAdhkar(adhkarId, { action: "complete", adhkarId }, (prev) => {
-        const item = prev.items.find((entry) => entry.id === adhkarId);
-        if (!item) return prev;
-        const counts = { ...prev.counts, [adhkarId]: item.repeatCount };
-        const { total, read, complete: done } = computeAzkarProgress(counts, prev.items);
-        return { ...prev, counts, total, read, complete: done };
-      });
-    },
-    [patchAdhkar]
-  );
-
-  const reset = useCallback(
-    (adhkarId: string) => {
-      void patchAdhkar(adhkarId, { action: "reset", adhkarId }, (prev) => {
-        const counts = { ...prev.counts };
-        delete counts[adhkarId];
-        const { total, read, complete: done } = computeAzkarProgress(counts, prev.items);
-        return { ...prev, counts, total, read, complete: done };
-      });
-    },
-    [patchAdhkar]
-  );
-
-  const HeaderIcon = config.headerIcon === "sun" ? Sun : Moon;
-
-  if (!ready) {
-    return <AppSplash />;
-  }
-
-  const progressPct = state?.total ? (state.read / state.total) * 100 : 0;
+  const summary = computeAzkarProgress(progress.counts, items);
+  const progressPct = (summary.read / summary.total) * 100;
 
   return (
     <div
@@ -713,141 +567,149 @@ export function AzkarReaderView({ period }: { period: AzkarPeriod }) {
       style={{ background: "var(--bg-gradient)" }}
     >
       <div className="mx-auto flex max-w-7xl items-start">
-        {state ? (
-          <AzkarDesktopSidebar
-            state={state}
-            config={config}
-            progressPct={progressPct}
-            totalSecondsSpent={totalSecondsSpent}
-            fontSize={fontSize}
-          />
-        ) : null}
+        <AzkarDesktopSidebar
+          summary={counted ? summary : null}
+          config={config}
+          progressPct={progressPct}
+          totalSecondsSpent={progress.seconds}
+          fontSize={fontSize}
+        />
 
         <div className="min-w-0 flex-1 px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
-        <button
-          type="button"
-          onClick={goBack}
-          className="inline-flex items-center gap-1.5 text-sm text-[var(--text-secondary)] hover:text-white mb-4"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          {backLabel}
-        </button>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm text-[var(--text-secondary)] hover:text-white mb-4"
+          >
+            <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+            {t("Back to home")}
+          </Link>
 
-        {!isAuthenticated && !online ? (
-          <p className="mb-4 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
-            Offline mode — progress is saved on this device. Sign in when online to sync with your account.
-          </p>
-        ) : null}
+          <SkyScene
+            period={collection === "morning" || collection === "evening" ? collection : undefined}
+            className="mb-5 h-40 rounded-2xl sm:h-52"
+          />
 
-        <SkyScene period={period} className="mb-5 h-40 rounded-2xl sm:h-52" />
-
-        <header className="mb-6 lg:mb-8">
-          <div className="flex items-center gap-2 mb-2">
-            <HeaderIcon className={`w-5 h-5 ${config.accentMuted}`} />
-            <p className={`text-xs uppercase tracking-wider font-bold ${config.accentText}`}>{config.label}</p>
-          </div>
-          <h1 className={`text-3xl font-extrabold bg-gradient-to-r sm:text-4xl lg:text-[2.5rem] lg:leading-tight ${config.progressFrom} ${config.progressTo} bg-clip-text text-transparent`}>
-            {config.title}
-          </h1>
-          <p className="text-sm text-[var(--text-secondary)] mt-2 leading-relaxed lg:max-w-2xl lg:text-base">{config.intro}</p>
-          {state ? (
-            <div className="mt-3 flex flex-wrap items-center gap-2 sm:hidden">
-              <p className="text-sm text-[var(--text-secondary)]">
-                <span className="font-bold text-white tabular-nums">
-                  {state.read}/{state.total}
-                </span>{" "}
-                recitations
+          <header className="mb-6 lg:mb-8">
+            <div className="flex items-center gap-2 mb-2">
+              <HeaderIcon className={`w-5 h-5 ${config.accentMuted}`} />
+              <p className={`text-xs uppercase tracking-wider font-bold ${config.accentText}`}>
+                {t(config.label)}
               </p>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--card-border)] bg-white/5 px-3 py-1 text-xs font-semibold text-[var(--text-secondary)]">
-                <Clock className="w-3.5 h-3.5" />
-                {formatDuration(totalSecondsSpent)}
-              </span>
-              {state.complete ? (
-                <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold ${config.accentText} border-current/40 bg-white/5`}>
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  {config.completeLabel}
-                </span>
-              ) : null}
             </div>
-          ) : null}
-        </header>
-
-        {loading ? (
-          <div className="flex justify-center py-20">
-            <Loader2 className="w-10 h-10 animate-spin text-[var(--accent-cyan)]" />
-          </div>
-        ) : error ? (
-          <div className="rounded-xl border border-red-400/30 bg-red-400/10 p-6 text-center">
-            <p className="text-red-300 mb-4">{error}</p>
-            <button
-              type="button"
-              onClick={() => void load()}
-              className="bg-[var(--accent-cyan)] text-black font-bold px-4 py-2 rounded-md"
+            <h1
+              className={`text-3xl font-extrabold bg-gradient-to-r sm:text-4xl lg:text-[2.5rem] lg:leading-tight ${config.progressFrom} ${config.progressTo} bg-clip-text text-transparent`}
             >
-              Retry
-            </button>
-          </div>
-        ) : (
+              {t(config.title)}
+            </h1>
+            <p className="text-sm text-[var(--text-secondary)] mt-2 leading-relaxed lg:max-w-2xl lg:text-base">
+              {lang === "ur" ? AZKAR_INTRO_UR[collection] : config.intro}
+            </p>
+
+            {collection === "after-namaz" ? (
+              <div
+                role="group"
+                aria-label={t("Which prayer have you finished?")}
+                className="mt-4 flex flex-wrap gap-2"
+              >
+                {AFTER_NAMAZ.map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={namaz === value}
+                    onClick={() => setPickedNamaz(value)}
+                    className={`min-h-[2.75rem] rounded-xl border px-4 text-sm font-bold transition-colors ${
+                      namaz === value
+                        ? "border-white bg-white text-black"
+                        : "border-[var(--card-border)] bg-white/5 text-white hover:bg-white/10"
+                    }`}
+                  >
+                    {t(label)}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+
+            {counted ? (
+              <div className="mt-3 flex flex-wrap items-center gap-2 sm:hidden">
+                <p className="text-sm text-[var(--text-secondary)]">
+                  <span className="font-bold text-white tabular-nums">
+                    {summary.read}/{summary.total}
+                  </span>{" "}
+                  {t("recitations")}
+                </p>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--card-border)] bg-white/5 px-3 py-1 text-xs font-semibold text-[var(--text-secondary)]">
+                  <Clock className="w-3.5 h-3.5" />
+                  {formatDuration(progress.seconds, lang)}
+                </span>
+                {summary.complete ? (
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold ${config.accentText} border-current/40 bg-white/5`}
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    {t(config.completeLabel)}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+          </header>
+
           <div className="space-y-4">
-            {state?.items.map((item, index) => (
+            {items.map((item, index) => (
               <AdhkarCard
                 key={item.id}
                 item={item}
+                text={(lang === "ur" && getAdhkarUrdu(collection, item)) || item}
                 index={index}
-                count={getAdhkarCount(state.counts, item)}
-                busy={busyId === item.id}
-                onIncrement={() => increment(item.id)}
-                onComplete={() => complete(item.id)}
-                onReset={() => reset(item.id)}
+                counted={counted}
+                count={getAdhkarCount(progress.counts, item)}
+                onIncrement={() => setCount(item.id, (n) => Math.min(n + 1, item.repeatCount))}
+                onComplete={() => setCount(item.id, () => item.repeatCount)}
+                onReset={() => setCount(item.id, () => 0)}
                 config={config}
                 arabicFontSizePx={fontSize.arabicFontSizePx}
               />
             ))}
 
-            {state && state.items.length > 0 ? (
-              <div className="mt-8 rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)]/80 p-6 text-center">
-                {state.complete ? (
-                  <p className={`mb-1 inline-flex items-center justify-center gap-1.5 text-sm font-bold ${config.accentText}`}>
-                    <CheckCircle2 className="w-4 h-4" />
-                    {config.completeLabel}
-                  </p>
-                ) : (
-                  <p className="mb-1 text-sm font-semibold text-white">
-                    You&apos;ve reached the end of the {config.label.split("· ")[1] ?? ""} adhkār.
-                  </p>
-                )}
-                <p className="mb-4 inline-flex items-center justify-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                  <Clock className="w-3.5 h-3.5" />
-                  Time spent: {formatDuration(totalSecondsSpent)}
+            <div className="mt-8 rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)]/80 p-6 text-center">
+              {counted && summary.complete ? (
+                <p
+                  className={`mb-4 flex items-center justify-center gap-1.5 text-sm font-bold ${config.accentText}`}
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  {t(config.completeLabel)}
                 </p>
-                <div>
-                  <button
-                    type="button"
-                    onClick={goBack}
-                    className="inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-sm font-extrabold text-black transition-colors hover:bg-neutral-200"
-                  >
-                    {backLabel}
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            ) : null}
+              ) : (
+                <p className="mb-4 text-sm font-semibold text-white">
+                  {t(`You've reached the end of the ${config.name} adhkār.`)}
+                </p>
+              )}
+              {counted ? (
+                <p className="mb-4 flex items-center justify-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                  <Clock className="w-3.5 h-3.5" />
+                  {t("Time spent")}: {formatDuration(progress.seconds, lang)}
+                </p>
+              ) : null}
+              <Link
+                href="/"
+                className="inline-flex items-center gap-2 rounded-md bg-white px-5 py-2.5 text-sm font-extrabold text-black transition-colors hover:bg-neutral-200"
+              >
+                {t("Back to home")}
+                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+              </Link>
+            </div>
           </div>
-        )}
         </div>
       </div>
 
-      {!loading && !error ? (
-        <AzkarMobileBottomBar
-          progressPct={progressPct}
-          config={config}
-          arabicFontSizePx={fontSize.arabicFontSizePx}
-          canDecrease={fontSize.canDecrease}
-          canIncrease={fontSize.canIncrease}
-          onDecrease={fontSize.decrease}
-          onIncrease={fontSize.increase}
-        />
-      ) : null}
+      <AzkarMobileBottomBar
+        progressPct={counted ? progressPct : 0}
+        config={config}
+        arabicFontSizePx={fontSize.arabicFontSizePx}
+        canDecrease={fontSize.canDecrease}
+        canIncrease={fontSize.canIncrease}
+        onDecrease={fontSize.decrease}
+        onIncrease={fontSize.increase}
+      />
     </div>
   );
 }

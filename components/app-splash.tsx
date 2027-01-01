@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useLang } from "@/hooks/useLang";
 
 type AppSplashProps = {
   message?: string;
@@ -27,6 +28,7 @@ function unlockBodyScrollForSplash() {
 }
 
 function SplashContent({ message }: { message: string }) {
+  const { t } = useLang();
   return (
     <div
       className="fixed inset-0 z-[9999] flex flex-col items-center justify-center overflow-hidden"
@@ -34,7 +36,7 @@ function SplashContent({ message }: { message: string }) {
       role="status"
       aria-live="polite"
       aria-busy="true"
-      aria-label={message}
+      aria-label={t(message)}
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="animate-float-slow absolute -top-32 -left-24 h-96 w-96 rounded-full bg-[var(--accent-cyan)]/10 blur-[130px]" />
@@ -79,7 +81,7 @@ function SplashContent({ message }: { message: string }) {
           ))}
         </div>
 
-        <p className="mt-5 text-sm text-[var(--text-secondary)]">{message}</p>
+        <p className="mt-5 text-sm text-[var(--text-secondary)]">{t(message)}</p>
       </div>
     </div>
   );

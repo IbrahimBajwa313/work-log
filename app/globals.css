@@ -40,9 +40,6 @@
   --card-bg: rgb(var(--n-950));
   --card-border: #2e2e2e;
   --card-shadow: rgb(0 0 0 / 0.85);
-  --area-work: rgb(var(--fg));
-  --area-deen: rgb(var(--n-400));
-  --area-fitness: rgb(var(--n-500));
 }
 
 :root.light {
@@ -76,6 +73,17 @@
 /* The logo is white on transparent. */
 :root.light img[src="/logo.png"] {
   filter: invert(1);
+}
+
+/* Nastaliq is tall and joined: it needs open lines, no letter spacing, and no tiny sizes. */
+html :lang(ur) {
+  font-family: var(--font-urdu), var(--font-inter), sans-serif;
+  line-height: 2;
+  letter-spacing: 0;
+}
+
+html :lang(ur):is(.text-xs, .text-\[10px\]) {
+  font-size: 13px;
 }
 
 html {
@@ -150,10 +158,6 @@ body {
 }
 
 @layer utilities {
-  .glow-cyan {
-    box-shadow: 0 0 24px -6px var(--accent-cyan-glow);
-  }
-
   /* iOS safe areas for notched devices & home indicator */
   .safe-top {
     padding-top: max(0.75rem, env(safe-area-inset-top));
@@ -167,16 +171,6 @@ body {
   .touch-target {
     min-height: 2.75rem;
     min-width: 2.75rem;
-  }
-
-  /* Horizontal scroll row for chip/tab strips on small screens */
-  .mobile-scroll-x {
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .mobile-scroll-x::-webkit-scrollbar {
-    display: none;
   }
 
   @keyframes float-slow {
@@ -193,8 +187,7 @@ body {
     animation: float-slow 14s ease-in-out infinite;
   }
 
-  body[data-app-loading] header,
-  body[data-app-loading] footer {
+  body[data-app-loading] header {
     visibility: hidden;
   }
 }

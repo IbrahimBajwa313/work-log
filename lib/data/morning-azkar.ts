@@ -268,7 +268,3 @@ export const MORNING_ADHKAR: AdhkarItem[] = [
       "Khawlah b. Ḥakīm (raḍiy Allāhu ʿanhā) narrates that the Messenger of Allah ﷺ said: \"Whoever stops at a place and says [the above], nothing will harm him until he departs from that place.\" (Muslim 2708)",
   },
 ];
-
-export function getMorningAdhkarById(id: string): AdhkarItem | undefined {
-  return MORNING_ADHKAR.find((item) => item.id === id);
-}

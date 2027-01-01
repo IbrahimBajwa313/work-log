@@ -6,7 +6,7 @@ import {
   PolarCircleResolution,
   PrayerTimes,
 } from "adhan";
-import type { AzkarPeriod } from "@/lib/azkar";
+import type { AzkarPeriod, Namaz } from "@/lib/azkar";
 
 export type PrayerLocation = { lat: number; lng: number; hanafi: boolean };
 
@@ -44,13 +44,28 @@ export function getNextReminder(
   return next;
 }
 
-export type DayTimes = Pick<PrayerTimes, "fajr" | "sunrise" | "asr" | "maghrib" | "isha">;
+export type DayTimes = Pick<PrayerTimes, "fajr" | "sunrise" | "dhuhr" | "asr" | "maghrib" | "isha">;
 
 /** Rough clock times for when the location is unknown. Never show these as prayer times. */
 export function getTypicalTimes(date: Date): DayTimes {
   const at = (hour: number, minute = 0) =>
     new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour, minute);
-  return { fajr: at(5), sunrise: at(6, 30), asr: at(15), maghrib: at(18), isha: at(19, 30) };
+  return {
+    fajr: at(5),
+    sunrise: at(6, 30),
+    dhuhr: at(12, 30),
+    asr: at(15),
+    maghrib: at(18),
+    isha: at(19, 30),
+  };
+}
+
+/** The prayer whose time began last. Before Fajr that is still Isha. */
+export function getCurrentNamaz(times: DayTimes, now: Date): Namaz {
+  const started = (["isha", "maghrib", "asr", "dhuhr", "fajr"] as const).find(
+    (namaz) => now >= times[namaz]
+  );
+  return started ?? "isha";
 }
 
 const ramp = (at: number, from: number, to: number) =>

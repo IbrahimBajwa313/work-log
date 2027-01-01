@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
+import { useLang } from "@/hooks/useLang";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -11,6 +12,7 @@ type BeforeInstallPromptEvent = Event & {
 const DISMISS_KEY = "pwa_install_dismissed";
 
 export function InstallPrompt() {
+  const { t } = useLang();
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [visible, setVisible] = useState(false);
 
@@ -58,9 +60,9 @@ export function InstallPrompt() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/pwa/icon-192.png" alt="" className="h-12 w-12 rounded-xl" />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-white">Install Azkar</p>
+            <p className="text-sm font-bold text-white">{t("Install Azkar")}</p>
             <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-              Add to your home screen for quick access and offline use on mobile.
+              {t("Add to your home screen for quick access and offline use on mobile.")}
             </p>
             <div className="mt-3 flex gap-2">
               <button
@@ -69,14 +71,14 @@ export function InstallPrompt() {
                 className="inline-flex min-h-[2.25rem] items-center gap-1.5 rounded-lg bg-[var(--accent-cyan)] px-3 py-2 text-xs font-bold text-black"
               >
                 <Download className="h-3.5 w-3.5" />
-                Install
+                {t("Install")}
               </button>
               <button
                 type="button"
                 onClick={dismiss}
                 className="rounded-lg px-3 py-2 text-xs text-[var(--text-secondary)] hover:text-white"
               >
-                Not now
+                {t("Not now")}
               </button>
             </div>
           </div>
@@ -84,7 +86,7 @@ export function InstallPrompt() {
             type="button"
             onClick={dismiss}
             className="shrink-0 rounded-md p-1 text-[var(--text-secondary)] hover:text-white"
-            aria-label="Dismiss install prompt"
+            aria-label={t("Dismiss install prompt")}
           >
             <X className="h-4 w-4" />
           </button>

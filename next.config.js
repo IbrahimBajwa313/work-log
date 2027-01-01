@@ -27,8 +27,8 @@ const withPWA = require("@ducanh2912/next-pwa").default({
     additionalManifestEntries: [
       { url: "/morning-azkar", revision: pageRevision },
       { url: "/evening-azkar", revision: pageRevision },
-      { url: "/monthly-targets", revision: pageRevision },
-      { url: "/work-log", revision: pageRevision },
+      { url: "/after-namaz-azkar", revision: pageRevision },
+      { url: "/in-namaz-azkar", revision: pageRevision },
       { url: "/manifest.webmanifest", revision: pwaIconRevision },
       { url: "/pwa/icon-192.png", revision: pwaIconRevision },
       { url: "/pwa/icon-512.png", revision: pwaIconRevision },
@@ -36,22 +36,12 @@ const withPWA = require("@ducanh2912/next-pwa").default({
     ],
     runtimeCaching: [
       {
-        urlPattern: /morning-azkar/i,
+        urlPattern: /(morning|evening|after-namaz|in-namaz)-azkar/i,
         handler: "NetworkFirst",
         options: {
-          cacheName: "page-morning-azkar",
+          cacheName: "page-azkar",
           networkTimeoutSeconds: 3,
-          expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 30 },
-        },
-        method: "GET",
-      },
-      {
-        urlPattern: /evening-azkar/i,
-        handler: "NetworkFirst",
-        options: {
-          cacheName: "page-evening-azkar",
-          networkTimeoutSeconds: 3,
-          expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 30 },
+          expiration: { maxEntries: 16, maxAgeSeconds: 60 * 60 * 24 * 30 },
         },
         method: "GET",
       },
@@ -106,19 +96,6 @@ const withPWA = require("@ducanh2912/next-pwa").default({
           cacheName: "static-images",
           expiration: { maxEntries: 64, maxAgeSeconds: 60 * 60 * 24 * 30 },
         },
-      },
-      {
-        urlPattern: /\/api\/work-log.*/i,
-        handler: "NetworkFirst",
-        options: {
-          cacheName: "work-log-api",
-          networkTimeoutSeconds: 8,
-          expiration: { maxEntries: 32, maxAgeSeconds: 60 * 60 * 24 * 7 },
-        },
-      },
-      {
-        urlPattern: /\/api\/auth\/.*/i,
-        handler: "NetworkOnly",
       },
     ],
   },
